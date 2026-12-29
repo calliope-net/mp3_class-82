@@ -30,11 +30,6 @@ namespace serial { // mp3_class.ts
         private query_FOLDER_COUNT = 0
 
 
-        //public onTrackStartedEventHandler: (ordner: number, titel: number) => void
-        //public onTrackCompletedEventHandler: (ordner: number, titel: number) => void
-        //public onDisplayEventHandler: (zeile: number, von: number, bis: number, text: string) => void
-
-
         constructor(rx: SerialPin, tx: SerialPin) {
             serial.redirect(rx, tx, BaudRate.BaudRate9600)
             //serial.setTxBufferSize(32)

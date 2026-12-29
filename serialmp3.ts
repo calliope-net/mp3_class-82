@@ -25,6 +25,8 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
 
     let mp3: mp3_class = null
 
+    export let mp3_onresponse_eventhandler: (response: YX5300.ResponseType) => void
+
     export let mp3_onTrackStartedEventHandler: (ordner: number, titel: number) => void
     export let mp3_onTrackCompletedEventHandler: (ordner: number, titel: number) => void
     export let mp3_onDisplayEventHandler: (zeile: number, von: number, bis: number, text: string) => void
@@ -49,33 +51,6 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             //
         } else
             basic.showNumber(0)
-        /* 
-                serial.redirect(mp3RX as number, mp3TX as number, BaudRate.BaudRate9600)
-                serial.setRxBufferSize(32)
-                basic.pause(100)
-        
-                q_playlist_index = 0
-                q_edit_index = 0
-                if (!q_playlist2) {
-                    q_playlist2 = [0, 0, 0, 0, 0, 0, 0, 0]
-                    control.inBackground(readSerial2)  //basic.forever(readSerial2) //
-                }
-        
-                //if (!q_deviceState) {
-                //    basic.forever(readSerial2)
-                //    //control.inBackground(readSerial)
-                //}
-        
-              
-        
-                runMp3Command(eMp3Command.RESET)
-                //sendCommand(YX5300.selectDeviceTfCard())
-                //control.waitMicros(500 * 1000)
-                //sendCommand(YX5300.stop())
-                //sendCommand(YX5300.queryStatus())
-        
-                sendCommand(YX5300.unmute())
-                setMp3Volume(30) */
     }
 
     //% group="Serial MP3 Player YX6300" subcategory="MP3 Player" color=#000080
@@ -308,6 +283,13 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
 
 
     // ========== group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
+
+    //% group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
+    //% block="wenn Response" weight=7
+    //% draggableParameters=reporter
+    export function mp3_onresponse_event(cb: (response: YX5300.ResponseType) => void) {
+        mp3_onresponse_eventhandler = cb
+    }
 
 
     //% group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
