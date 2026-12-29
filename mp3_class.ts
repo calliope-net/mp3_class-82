@@ -30,7 +30,7 @@ namespace serial { // mp3_class.ts
         private query_FOLDER_COUNT = 0
 
 
-        public onTrackStartedEventHandler: (ordner: number, titel: number) => void
+        //public onTrackStartedEventHandler: (ordner: number, titel: number) => void
         public onTrackCompletedEventHandler: (ordner: number, titel: number) => void
         public onDisplayEventHandler: (zeile: number, von: number, bis: number, text: string) => void
 
@@ -41,9 +41,9 @@ namespace serial { // mp3_class.ts
             //serial.setRxBufferSize(32)
             basic.pause(100)
 
-            //this.playlist = [0, 0, 0, 0, 0, 0, 0, 0] // readonly immer 8 Elemente
+            this.playlist = [0, 0, 0, 0, 0, 0, 0, 0] // readonly immer 8 Elemente
 
-            //control.inBackground(() => this.read_serial_background())
+            control.inBackground(() => this.read_serial_background())
 
             // im constructor keine Blöcke mit mp3. aufrufen!
         }
@@ -99,14 +99,13 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                     }
                     break
                 case YX5300.ResponseType.TRACK_COMPLETED:
-                    //handleResponseTrackCompleted(payload) 
                     // At end of playback we receive up to two TRACK_COMPLETED events.
                     // We use the 1st TRACK_COMPLETED event to notify playback as complete
                     // or to advance folder play. A following 2nd event with same playload is ignored
                     if (this.previous_track_completed_response !== payload) {
                         if (this.onTrackCompletedEventHandler)
                             this.onTrackCompletedEventHandler(this.folder, this.track) // Event auslösen wenn abonniert
-                        this.play_status = 0 // 0 Stopped, 1 Playing, 2 P
+                        this.play_status = 0 // 0 Stopped, 1 Playing, 2 Pause
                         if (this.repeat_mode === e_mp3_repeat.folder) {
                             this.track++                            // hier wird der Titel track+1 gestartet
                             this.play_track()
@@ -149,13 +148,13 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
         public play_track(): void {
             this.previous_track_completed_response = -1
             if (this.folder > 0 && this.folder <= 99 && this.track > 0 && this.track <= 255) {
-                basic.showNumber(this.track + 1)
+                //basic.showNumber(this.track + 1)
                 this.send_command(YX5300.playTrackFromFolder(this.track, this.folder)) // Start 1 Titel abspielen
-                //if (this.repeat_mode === e_mp3_repeat.wiederholen)
-                //    this.send_command(YX5300.enableRepeatModeForCurrentTrack()) // RepeatMode aktivieren (den selben Titel wiederholen)
-                //if (this.onTrackStartedEventHandler)
-                //    this.onTrackStartedEventHandler(this.folder, this.track) // Event auslösen wenn abonniert
-                //this.play_status = 1 // 0 Stopped, 1 Playing, 2 Paused
+                if (this.repeat_mode === e_mp3_repeat.wiederholen)
+                    this.send_command(YX5300.enableRepeatModeForCurrentTrack()) // RepeatMode aktivieren (den selben Titel wiederholen)
+                if (mp3_onTrackStartedEventHandler)
+                    mp3_onTrackStartedEventHandler(this.folder, this.track) // Event auslösen wenn abonniert
+                this.play_status = 1 // 0 Stopped, 1 Playing, 2 Paused
 
                 //q_deviceState.lastTrackEventValue = q_deviceState.track
             }
@@ -164,7 +163,7 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
         public send_command(command: Buffer): void {
             serial.writeBuffer(command)
             basic.pause(YX5300.REQUIRED_PAUSE_BETWEEN_COMMANDS_MILLIS)
-            basic.showNumber(command.length)
+            //basic.showNumber(command.length)
         }
 
 

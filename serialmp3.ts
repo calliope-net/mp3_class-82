@@ -148,54 +148,58 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
     //% block="MP3 %e || Ordner %ordner" weight=4
     //% ordner.min=1 ordner.max=99 ordner.defl=1
     export function mp_status(e: e_mp3_status, ordner?: number): number {
-        switch (e) {
-            case e_mp3_status.Ordner:
-                return mp3.folder
-            case e_mp3_status.Titel:
-                return mp3.track
-            case e_mp3_status.Volume:
-                return mp3.volume
+        if (mp3) {
 
-            case e_mp3_status.sdCardReady:
-                //const r = q_deviceState ? q_deviceState.sdCardReady : false
-                //return r ? 1 : 0
-                return mp3.sdcard_ready
+            switch (e) {
+                case e_mp3_status.Ordner:
+                    return mp3.folder
+                case e_mp3_status.Titel:
+                    return mp3.track
+                case e_mp3_status.Volume:
+                    return mp3.volume
 
-            case e_mp3_status.playStatus:
-                return mp3.play_status
+                case e_mp3_status.sdCardReady:
+                    //const r = q_deviceState ? q_deviceState.sdCardReady : false
+                    //return r ? 1 : 0
+                    return mp3.sdcard_ready
+
+                case e_mp3_status.playStatus:
+                    return mp3.play_status
 
 
-            // QUERY bedeutet - es kommt eine Response mit dem CommandCode
-            /* case eMp3Status.qVOLUME:
-                sendCommand(YX5300.queryVolume())
-                basic.pause(100)
-                return q_QUERY_VOLUME
-
-            case eMp3Status.qTOTAL_TRACK_COUNT:
-                sendCommand(YX5300.queryTotalTrackCount())
-                basic.pause(100)
-                return q_QUERY_TOTAL_TRACK_COUNT
-
-            case eMp3Status.qTRACK:
-                sendCommand(YX5300.queryTrack())
-                basic.pause(100)
-                return q_QUERY_TRACK
-
-            case eMp3Status.qFOLDER_TRACK_COUNT:
-                if (ordner === undefined)
-                    ordner = mp3.folder
-                sendCommand(YX5300.queryFolderTrackCount(ordner))
-                basic.pause(100)
-                return q_QUERY_FOLDER_TRACK_COUNT
-
-            case eMp3Status.qFOLDER_COUNT:
-                sendCommand(YX5300.queryFolderCount())
-                basic.pause(100)
-                return q_QUERY_FOLDER_COUNT
- */
-            default:
-                return 0
-        }
+                // QUERY bedeutet - es kommt eine Response mit dem CommandCode
+                /* case eMp3Status.qVOLUME:
+                    sendCommand(YX5300.queryVolume())
+                    basic.pause(100)
+                    return q_QUERY_VOLUME
+    
+                case eMp3Status.qTOTAL_TRACK_COUNT:
+                    sendCommand(YX5300.queryTotalTrackCount())
+                    basic.pause(100)
+                    return q_QUERY_TOTAL_TRACK_COUNT
+    
+                case eMp3Status.qTRACK:
+                    sendCommand(YX5300.queryTrack())
+                    basic.pause(100)
+                    return q_QUERY_TRACK
+    
+                case eMp3Status.qFOLDER_TRACK_COUNT:
+                    if (ordner === undefined)
+                        ordner = mp3.folder
+                    sendCommand(YX5300.queryFolderTrackCount(ordner))
+                    basic.pause(100)
+                    return q_QUERY_FOLDER_TRACK_COUNT
+    
+                case eMp3Status.qFOLDER_COUNT:
+                    sendCommand(YX5300.queryFolderCount())
+                    basic.pause(100)
+                    return q_QUERY_FOLDER_COUNT
+     */
+                default:
+                    return 0
+            }
+        } else
+            return 0
     }
 
 
@@ -219,7 +223,6 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
     export const enum e_mp3_repeat {
         einmal = 0,
         wiederholen = 1,
-        // block="warte bis Titelende"
         folder = 2,
         playlist = 4
     }
@@ -230,96 +233,79 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
     //% ordner.min=1 ordner.max=99 ordner.defl=1 titel.min=1 titel.max=255 titel.defl=1
     //% e_mp3_repeat.defl=eMp3Repeat.einmal
     export function mp3_play_track(ordner: number, titel: number, repeat = e_mp3_repeat.einmal): void {
-        if (repeat === e_mp3_repeat.playlist) {
-            mp3.play_index = 0
-            mp3.folder = Math.idiv(mp3.playlist[mp3.play_index], 1000)   // 0 xx___ Ordner bis 99
-            mp3.track = mp3.playlist[mp3.play_index] % 1000              // 1 __xxx Track bis 255
-            //basic.showNumber(65255 % 1000)
-            //basic.showNumber(Math.idiv(65255, 1000))
-        } else {
-            mp3.folder = ordner
-            mp3.track = Math.min(Math.max(titel, 1), YX5300.MAX_TRACKS_PER_FOLDER)
+        if (mp3) {
+            if (repeat === e_mp3_repeat.playlist) {
+                mp3.play_index = 0                                          // Playlist von vorn beginnen
+                mp3.folder = Math.idiv(mp3.playlist[mp3.play_index], 1000)  // 0 xx___ Ordner bis 99
+                mp3.track = mp3.playlist[mp3.play_index] % 1000             // 1 __xxx Track bis 255
+            } else {
+                mp3.folder = ordner
+                mp3.track = titel // Math.min(Math.max(titel, 1), YX5300.MAX_TRACKS_PER_FOLDER)
+            }
+            //q_playMode = (titel == 0) ? ePlayMode.Folder : ePlayMode.Track // ePlayMode.Track
+            mp3.repeat_mode = repeat  //q_repeat = repeat & 0x01
+            mp3.max_tracks_in_folder = YX5300.MAX_TRACKS_PER_FOLDER
+            //basic.showNumber(titel)
+            mp3.play_track()
         }
-
-        //q_playMode = (titel == 0) ? ePlayMode.Folder : ePlayMode.Track // ePlayMode.Track
-        //q_repeat = repeat & 0x01
-        mp3.max_tracks_in_folder = YX5300.MAX_TRACKS_PER_FOLDER
-        basic.showNumber(titel)
-        mp3.play_track() //    playTrackOnDevice()//q_deviceState
-        //if (repeat == eMp3Repeat.wait)
-        //    while (q_deviceState.isPlaying) {
-        //        basic.pause(250)
-        //        sendCommand(YX5300.queryStatus())
-        //        basic.pause(250)
-        //    }
     }
 
-    //% group="MP3 Kommandos" subcategory="MP3 Player" color=#000080
-    //% block="spiele Ordner %ordner ab Titel %titel" weight=47
-    //% ordner.min=1 ordner.max=99 ordner.defl=1 titel.min=1 titel.max=255 titel.defl=1
-    /* export function playMp3Folder(ordner: number, titel: number): void {
-        q_deviceState.track = Math.min(Math.max(titel, 1), YX5300.MAX_TRACKS_PER_FOLDER)
-        q_deviceState.folder = ordner
-        q_deviceState.playMode = ePlayMode.Folder
-        q_deviceState.repeat = eMp3Repeat.einmal //repeat & 0x01
-        q_deviceState.maxTracksInFolder = YX5300.MAX_TRACKS_PER_FOLDER
-        playTrackOnDevice()//q_deviceState
-    } */
 
 
 
     //% group="MP3 Kommandos" subcategory="MP3 Player" color=#000080
     //% block="MP3 %command" weight=45
     export function mp3_run_command(command: e_mp3_command): void {
-        switch (command) {
-            case e_mp3_command.PLAY_NEXT_TRACK:
-                if (mp3.track < mp3.max_tracks_in_folder) {
-                    mp3.track += 1
+        if (mp3)
+            switch (command) {
+                case e_mp3_command.PLAY_NEXT_TRACK:
+                    if (mp3.track < mp3.max_tracks_in_folder) {
+                        mp3.track += 1
+                        //if (q_deviceState.playMode === ePlayMode.Track)
+                        //    q_deviceState.repeat = eMp3Repeat.einmal
+                        mp3.play_track() //   playTrackOnDevice()//q_deviceState
+                    }
+                    break
+                case e_mp3_command.PLAY_PREVIOUS_TRACK:
+                    if (mp3.track > 1)
+                        mp3.track -= 1
                     //if (q_deviceState.playMode === ePlayMode.Track)
                     //    q_deviceState.repeat = eMp3Repeat.einmal
-                    mp3.play_track() //   playTrackOnDevice()//q_deviceState
-                }
-                break
-            case e_mp3_command.PLAY_PREVIOUS_TRACK:
-                if (mp3.track > 1)
-                    mp3.track -= 1
-                //if (q_deviceState.playMode === ePlayMode.Track)
-                //    q_deviceState.repeat = eMp3Repeat.einmal
-                mp3.play_track() // playTrackOnDevice() //q_deviceState
-                break
-            case e_mp3_command.INCREASE_VOLUME:
-                mp3_set_volume(mp3.volume + 1)
-                break
-            case e_mp3_command.DECREASE_VOLUME:
-                mp3_set_volume(mp3.volume - 1)
-                break
-            case e_mp3_command.PAUSE:
-                mp3.send_command(YX5300.pause())
-                break
-            case e_mp3_command.RESUME:
-                mp3.send_command(YX5300.resume())
-                break
-            case e_mp3_command.STOP:
-                mp3.play_status = 0 // 0 Stopped, 1 Playing, 2 Paused
-                mp3.send_command(YX5300.stop())
-                break
-            case e_mp3_command.MUTE:
-                mp3.send_command(YX5300.mute())
-                break
-            case e_mp3_command.UNMUTE:
-                mp3.send_command(YX5300.unmute())
-                break
+                    mp3.play_track() // playTrackOnDevice() //q_deviceState
+                    break
+                case e_mp3_command.INCREASE_VOLUME:
+                    mp3_set_volume(mp3.volume + 1)
+                    break
+                case e_mp3_command.DECREASE_VOLUME:
+                    mp3_set_volume(mp3.volume - 1)
+                    break
+                case e_mp3_command.PAUSE:
+                    mp3.send_command(YX5300.pause())
+                    break
+                case e_mp3_command.RESUME:
+                    mp3.send_command(YX5300.resume())
+                    break
+                case e_mp3_command.STOP:
+                    mp3.play_status = 0 // 0 Stopped, 1 Playing, 2 Paused
+                    mp3.send_command(YX5300.stop())
+                    break
+                case e_mp3_command.MUTE:
+                    mp3.send_command(YX5300.mute())
+                    break
+                case e_mp3_command.UNMUTE:
+                    mp3.send_command(YX5300.unmute())
+                    break
 
-            case e_mp3_command.RANDOM:
-                mp3.send_command(YX5300.playRandom()) // ergänzt
-                break
-            case e_mp3_command.RESET:
-                mp3.send_command(YX5300.reset()) // ergänzt
-                basic.pause(800) // control.waitMicros(3000000) // 3s
-                mp3.send_command(YX5300.selectDeviceTfCard())
-                basic.pause(200) // control.waitMicros(500 * 1000) // 0,5s
-                break
-        }
+                case e_mp3_command.RANDOM:
+                    mp3.send_command(YX5300.playRandom()) // ergänzt
+                    break
+                case e_mp3_command.RESET:
+                    mp3.send_command(YX5300.reset()) // ergänzt
+                    basic.pause(800)
+                    mp3.send_command(YX5300.selectDeviceTfCard())
+                    basic.pause(200)
+                    break
+            } // switch
     }
 
     /* function sendCommand(command: Buffer): void {
@@ -335,14 +321,17 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
     //% index.min=0 index.max=7 index.defl=0
     //% ordner.min=1 ordner.max=99 ordner.defl=1 titel.min=1 titel.max=255 titel.defl=1
     export function mp3_set_playlist(index: number, ordner: number, titel: number) {
-        if (index >= 0 && index < mp3.playlist.length)
+        if (mp3 && index >= 0 && index < mp3.playlist.length)
             mp3.playlist[index] = ordner * 1000 + titel
     }
 
     //% group="MP3 Kommandos" subcategory="MP3 Player" color=#000080
     //% block="Playlist[]" weight=2
     export function mpe_get_playlist() {
-        return mp3.playlist
+        if (mp3)
+            return mp3.playlist
+        else
+            return []
     }
 
 
@@ -350,13 +339,15 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
 
     // ========== group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
 
-    //let onMp3TrackStartedEventHandler: (ordner: number, titel: number) => void
+    export let mp3_onTrackStartedEventHandler: (ordner: number, titel: number) => void
 
     //% group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
     //% block="wenn MP3 Titel beginnt" weight=6
     //% draggableParameters=reporter
     export function mp3_onTrackStartedEvent(cb: (ordner: number, titel: number) => void) {
-        mp3.onTrackStartedEventHandler = cb
+        //if (mp3)
+        //    mp3.onTrackStartedEventHandler = cb
+        mp3_onTrackStartedEventHandler = cb
     }
 
 
@@ -366,7 +357,8 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
     //% block="wenn MP3 Titel endet" weight=5
     //% draggableParameters=reporter
     export function mp3_onTrackCompletedEvent(cb: (ordner: number, titel: number) => void) {
-        mp3.onTrackCompletedEventHandler = cb
+        if (mp3)
+            mp3.onTrackCompletedEventHandler = cb
     }
 
 
@@ -376,7 +368,8 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
     //% block="Display" weight=4
     //% draggableParameters=reporter
     export function mp3_onDisplayEvent(cb: (zeile: number, von: number, bis: number, text: string) => void) {
-        mp3.onDisplayEventHandler = cb
+        if (mp3)
+            mp3.onDisplayEventHandler = cb
     }
 
 
@@ -384,7 +377,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
     //% group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
     //% block="Display Playlist" weight=3
     export function display_playlist() {
-        if (mp3.onDisplayEventHandler) {
+        if (mp3 && mp3.onDisplayEventHandler) {
             //onMp3DisplayEventHandler(0, 9, 15, control.millis().toString())
             //basic.showNumber(q_playlist2.length)
             for (let zeile = 0; zeile < mp3.playlist.length; zeile++) {
@@ -428,7 +421,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
     //% group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
     //% block="Display aktualisieren" weight=2
     export function display_changed() {
-        if (mp3.last_response_type > 0) {
+        if (mp3 && mp3.last_response_type > 0) {
             mp3.last_response_type = 0
             return true
         } else
