@@ -1,8 +1,8 @@
 serial.mp3_onresponse_event(function (response) {
-    pos = response_list.indexOf(response)
-    if (pos >= 0) {
-        response_list[pos] = response
-    } else {
+    if (response_list.indexOf(response) == -1) {
+        if (response_list.length >= 8) {
+            response_list.shift()
+        }
         response_list.push(response)
     }
     for (let Index = 0; Index <= response_list.length - 1; Index++) {
@@ -25,13 +25,12 @@ input.onButtonEvent(Button.B, input.buttonEventClick(), function () {
     basic.clearScreen()
     serial.mp3_play_track(2, 3, serial.e_mp3_repeat.playlist)
 })
-let pos = 0
 let oled: serial.oled_class = null
 let response_list: serial.YX5300.ResponseType[] = []
 response_list = []
+oled = serial.oled_new(serial.oled_pages.y64, false, true)
+oled.oled_write_text(7, 0, 15, serial.oled_text("mp3_class-82"), serial.oled_align.right)
 serial.mp3_connect(SerialPin.C16, SerialPin.C17)
 serial.mp3_set_playlist(0, 1, 11)
 serial.mp3_set_playlist(1, 4, 3)
-oled = serial.oled_new(serial.oled_pages.y64, false, true)
-oled.oled_write_text(7, 0, 15, serial.oled_text("mp3_class-82"), serial.oled_align.right)
 basic.showNumber(1)

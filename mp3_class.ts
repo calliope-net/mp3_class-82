@@ -67,6 +67,8 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                     */
                     // 4. Prüfen, ob das End-Byte (Index 8 im Rest = 10. Byte) 0xEF (239) ist
                     if (rest_buffer.length == 9 && rest_buffer[8] == 0xEF) {
+                        if (mp3_onresponse_eventhandler)
+                            mp3_onresponse_eventhandler(rest_buffer[2])
                         // Hier das gültige Paket verarbeiten oder in deine Queue (Array) pushen!
                         this.handle_response(
                             rest_buffer[2], // Response-Code; Das eigentliche Command-Byte (z. B. 0x3D = Track beendet)
