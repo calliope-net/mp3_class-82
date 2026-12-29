@@ -88,12 +88,6 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         }
     }
 
-    //% group="Serial MP3 Player YX6300" subcategory="MP3 Player" color=#000080
-    //% block="Simulator" weight=1
-    export function simulator() {
-        return "€".charCodeAt(0) == 8364
-    }
-
     export const enum e_mp3_status {
         Ordner,
         Titel,

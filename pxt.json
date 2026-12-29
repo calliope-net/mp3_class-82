@@ -12,7 +12,8 @@
         "README.md",
         "serialmp3.ts",
         "mp3_class.ts",
-        "advanced.ts"
+        "advanced.ts",
+        "oled.ts"
     ],
     "testFiles": [
         "test.ts"
