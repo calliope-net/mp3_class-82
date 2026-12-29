@@ -58,9 +58,9 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
 
     //% group="Serial MP3 Player YX6300" subcategory="MP3 Player" color=#000080
     //% block="MP3 Player RX %rx TX %tx" weight=8
-    //% rx.defl=DigitalPin.C16 tx.defl=DigitalPin.C17
-    export function mp3_connect(rx: DigitalPin, tx: DigitalPin): void {
-        mp3 = new mp3_class(rx as number, tx as number)
+    //% rx.defl=SerialPin.C16 tx.defl=SerialPin.C17
+    export function mp3_connect(rx: SerialPin, tx: SerialPin): void {
+        mp3 = new mp3_class(rx, tx)
 
         if (mp3) {
             //mp3.send_command(YX5300.reset()) // ergänzt
