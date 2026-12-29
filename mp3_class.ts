@@ -31,8 +31,8 @@ namespace serial { // mp3_class.ts
 
 
         //public onTrackStartedEventHandler: (ordner: number, titel: number) => void
-        public onTrackCompletedEventHandler: (ordner: number, titel: number) => void
-        public onDisplayEventHandler: (zeile: number, von: number, bis: number, text: string) => void
+        //public onTrackCompletedEventHandler: (ordner: number, titel: number) => void
+        //public onDisplayEventHandler: (zeile: number, von: number, bis: number, text: string) => void
 
 
         constructor(rx: SerialPin, tx: SerialPin) {
@@ -103,8 +103,8 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                     // We use the 1st TRACK_COMPLETED event to notify playback as complete
                     // or to advance folder play. A following 2nd event with same playload is ignored
                     if (this.previous_track_completed_response !== payload) {
-                        if (this.onTrackCompletedEventHandler)
-                            this.onTrackCompletedEventHandler(this.folder, this.track) // Event auslösen wenn abonniert
+                        if (mp3_onTrackCompletedEventHandler)
+                            mp3_onTrackCompletedEventHandler(this.folder, this.track) // Event auslösen wenn abonniert
                         this.play_status = 0 // 0 Stopped, 1 Playing, 2 Pause
                         if (this.repeat_mode === e_mp3_repeat.folder) {
                             this.track++                            // hier wird der Titel track+1 gestartet
