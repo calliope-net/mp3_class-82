@@ -20,40 +20,14 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
 • Dateisystem: FAT16 oder FAT32 (Micro-SD bis 32 GB), Ordner zweistellig (01 bis 99), Dateien dreistellig beginnend (001...mp3 bis 255...mp3). [1] (https://wolles-elektronikkiste.de/en/mp3-player-yx5300), [2] (https://geekmatic.in.ua/pdf/Catalex_MP3_board.pdf), [3] (https://envistiamall.com/es/blogs/learn/yx5300-uart-ttl-serial-control-mp3-music-player-module-user-guide), [4] (https://forum.arduino.cc/t/serial-mp3-player-yx5300/1019813)
 
     */
-    //let q_deviceState: iDeviceState = undefined
 
-    //let q_playlist2: number[] = null // [0, 0, 0, 0, 0, 0, 0, 0]
-    //let q_playlist_index: number
-    //let q_edit_index: number
-
-    //const MICROBIT_MAKERBIT_MP3_TRACK_STARTED_ID = 756
-    //const MICROBIT_MAKERBIT_MP3_TRACK_COMPLETED_ID = 757
-
-    //let q_folder = 1    // Ordner
-    //let q_track = 1     // Titel
-    //let q_volume = 30   // Lautstärke
-    //let q_repeatMode: eMp3Repeat = eMp3Repeat.einmal // bei playMp3TrackFromFolder-Block gespeichert; einmal=0, wiederholen=1, folder=2, playlist=4
-    // export let q_lastResponseType: YX5300.ResponseType = 0 // != 0 -> Anzeige aktualisieren, wird danach auf 0 gesetzt
-    //playMode= ePlayMode.Track,
-    //repeat= eMp3Repeat.einmal,
-    // let q_maxTracksInFolder = YX5300.MAX_TRACKS_PER_FOLDER // max bei PLAY_NEXT_TRACK; bei TrackNotFound auf q_track gesetzt und bei playMp3TrackFromFolder auf 255
-    //  let q_previousTrackCompletedResponse = -1// verhindert doppelte TrackCompleted Responsen vom MP3 Modul
-    //lastTrackEventValue= 0,
-    //isPlaying= false,
-
-    // let q_playStatus = 0 // 0 Stopped, 1 Playing, 2 Paused; Ergebnis von QUERY_STATUS; nur für mp3Status-Block
-    // let q_sdCardReady = 0 // 0 nicht bereit 2 SD bereit (1 wäre USB Stick); Ergebnis von INIT; nur für mp3Status-Block
-
-    // QUERY bedeutet - es kommt eine Response mit dem CommandCode
-    // let q_QUERY_VOLUME = 0 // 
-    // let q_QUERY_TOTAL_TRACK_COUNT = 0
-    // let q_QUERY_TRACK = 0
-    // let q_QUERY_FOLDER_TRACK_COUNT = 0
-    // let q_QUERY_FOLDER_COUNT = 0
-
-    // ========== group="MP3 beim Start" subcategory="MP3" color=#000080
+    // ========== group="Serial MP3 Player YX6300" subcategory="MP3 Player" color=#000080
 
     let mp3: mp3_class = null
+
+    export let mp3_onTrackStartedEventHandler: (ordner: number, titel: number) => void
+    export let mp3_onTrackCompletedEventHandler: (ordner: number, titel: number) => void
+    export let mp3_onDisplayEventHandler: (zeile: number, von: number, bis: number, text: string) => void
 
 
     //% group="Serial MP3 Player YX6300" subcategory="MP3 Player" color=#000080
@@ -223,7 +197,9 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
     export const enum e_mp3_repeat {
         einmal = 0,
         wiederholen = 1,
+        //% block="Ordner bis Ende"
         folder = 2,
+        //% block="Playlist"
         playlist = 4
     }
 
@@ -339,7 +315,6 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
 
     // ========== group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
 
-    export let mp3_onTrackStartedEventHandler: (ordner: number, titel: number) => void
 
     //% group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
     //% block="wenn MP3 Titel beginnt" weight=6
@@ -349,7 +324,6 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
     }
 
 
-    export let mp3_onTrackCompletedEventHandler: (ordner: number, titel: number) => void
 
     //% group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
     //% block="wenn MP3 Titel endet" weight=5
@@ -359,7 +333,6 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
     }
 
 
-    export let mp3_onDisplayEventHandler: (zeile: number, von: number, bis: number, text: string) => void
 
     //% group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
     //% block="Display" weight=4
@@ -424,7 +397,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             return false
     }
 
-    
+
 
 
 
@@ -535,7 +508,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         • Beim Start einmalig mit 0x3F (oder 0x48) prüfen, ob die Karte schon drin steckt.
         • In deinem handleResponse() zusätzlich auf 0x3A (TF_CARD_INSERT) -> true und 0x3B (TF_CARD_REMOVE) -> false reagieren, falls jemand die Karte im laufenden Betrieb zieht oder einsteckt.
         */
-        let commandBuffer: Buffer = undefined
+        let commandBuffer: Buffer = null
 
         function composeSerialCommand(command: CommandCode, dataHigh: number, dataLow: number): Buffer {
             if (!commandBuffer) {
