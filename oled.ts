@@ -12,7 +12,27 @@ Datenblatt für alle Displays:
 https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1107V2.1.pdf
 
 */ {
+    //let oled: oled_class
     export const enum e_oled_i2c { x3C = 0x3C, x3D = 0x3D }
+
+    // Co Continuation bit(7); D/C# Data/Command Selection bit(6); following by six "0"s
+    // CONTROL ist immer das 1. Byte im Buffer
+    const x00_xCom = 0x00 // im selben Buffer folgen nur Command Bytes ohne CONTROL dazwischen
+    const x80_1Com = 0x80 // im selben Buffer nach jedem Command ein neues CONTROL [0x00 | 0x80 | 0x40]
+    const x40_Data = 0x40 // im selben Buffer folgen nur Display-Data Bytes ohne CONTROL dazwischen
+
+    // ========== group="OLED 16x8|16x16 (I²C 0x3C|0x3D)" color="#007FFF" subcategory="OLED Display"
+
+    //% group="OLED 16x8|16x16 (I²C 0x3C|0x3D)" color="#007FFF" subcategory="OLED Display"
+    //% block="OLED Display %pages || invert %invert drehen %flip %i2c" weight=9
+    //% invert.shadow="toggleOnOff"
+    //% flip.shadow="toggleOnOff"
+    //% inlineInputMode=inline
+    //% blockSetVariable=oled
+    export function oled_new(pages: oled_pages, invert = false, flip = false, i2c = e_oled_i2c.x3C) {
+       return new oled_class(pages, invert, flip, i2c)
+    }
+
 
     export class oled_class {
         private i2c: e_oled_i2c
@@ -20,6 +40,7 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
         private rows: number
 
         private readonly line_buffer: Buffer = null // Buffer.create(cOffset + 16 * 8) // 135
+
 
         constructor(pages: oled_pages, pInvert = false, pFlip = false, i2c = e_oled_i2c.x3C) {
             this.i2c = i2c
@@ -51,7 +72,24 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
             basic.pause(100) // 100ms Delay Recommended
 
             oled_clear()
+        } // constructor
+
+
+        //% group="OLED 16x8|16x16 (I²C 0x3C|0x3D)" color="#007FFF" subcategory="OLED Display"
+        //% block="Display %oled löschen || Zeilen von %from_page bis %to_page" weight=8
+        //% from_page.min=0 from_page.max=15 from_page.defl=0
+        //% to_page.min=0 to_page.max=15 to_page.defl=15
+        //% expandableArgumentMode="toggle"
+        public oled_clear(from_page = 0, to_page = 15) {
+            from_page = Math.constrain(from_page, 0, this.rows - 1)
+            to_page = Math.constrain(to_page, from_page, this.rows - 1)
+            for (let page = from_page; page <= to_page; page++) { // löscht eine Zeile
+                //        oled_write_text(page, 0, 15, "                ")
+            }
         }
+
+
+
     }
 
 
@@ -78,13 +116,6 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
         //% block="128x128"
         y128 = 16
     }
-
-
-    // Co Continuation bit(7); D/C# Data/Command Selection bit(6); following by six "0"s
-    // CONTROL ist immer das 1. Byte im Buffer
-    const x00_xCom = 0x00 // im selben Buffer folgen nur Command Bytes ohne CONTROL dazwischen
-    const x80_1Com = 0x80 // im selben Buffer nach jedem Command ein neues CONTROL [0x00 | 0x80 | 0x40]
-    const x40_Data = 0x40 // im selben Buffer folgen nur Display-Data Bytes ohne CONTROL dazwischen
 
 
     // ========== group="OLED 16x8|16x16 (I²C 0x3C|0x3D)" color="#007FFF" subcategory="OLED Display"
