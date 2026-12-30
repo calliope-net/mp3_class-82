@@ -31,7 +31,7 @@ namespace serial { //advanced.ts
         export function hex(n: number, h?: string): string {
             let hexstring = ""
             do {
-                hexstring = "0123456789AbCdEF".charAt(n % 16) + hexstring
+                hexstring = "0123456789AbCdEF".charAt(n & 0x0F) + hexstring // n % 16
                 n >>= 4 
             } while (n > 0)
             if (h)

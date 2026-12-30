@@ -67,7 +67,7 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
 9	End-Byte	0xEF	Paketende
                     */
                     // 4. Prüfen, ob das End-Byte (Index 8 im Rest = 10. Byte) 0xEF (239) ist
-                    if (rest_buffer.length == 9 && rest_buffer[8] == 0xEF && rest_buffer[0] == 0xFF && rest_buffer[1] == 0x06 ) { 
+                    if (rest_buffer.length == 9 && rest_buffer[8] == 0xEF && rest_buffer[0] == 0xFF && rest_buffer[1] == 0x06) {
                         const response: mp3.e_response = rest_buffer[2]
                         const value = rest_buffer.getNumber(NumberFormat.UInt16BE, 4)
 
@@ -192,7 +192,7 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                 this.send_command(mp3.YX5300.playTrackFromFolder(this.track, this.folder)) // Start 1 Titel abspielen
                 if (this.repeat_mode === mp3.e_repeat.wiederholen)
                     this.send_command(mp3.YX5300.enableRepeatModeForCurrentTrack()) // RepeatMode aktivieren (den selben Titel wiederholen)
-                else if (this.repeat_mode === mp3.e_repeat.folder) 
+                else if (this.repeat_mode === mp3.e_repeat.folder)
                     this.playlist_append(this.folder * 1000 + this.track)
 
                 this.play_status = 1 // 0 Stopped, 1 Playing, 2 Paused
@@ -248,8 +248,10 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
 
         // ========== Playlist
 
-        public playlist_clear() {
-            for (let i = 0; i < this.playlist.length; i++)
+        public playlist_clear(ab: number) { // ohne Parameter ab nächsten Eintrag löschen (für nächsten/vorh Titel)
+            //if (ab === undefined)
+            //    ab = this.play_index + 1
+            for (let i = Math.constrain(ab, 0, this.playlist.length - 1); i < this.playlist.length; i++)
                 this.playlist[i] = 0
         }
 
@@ -261,16 +263,16 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             return true
         }
 
-        private playlist_append(value: number): void {
+        private playlist_append(value: number): void { // schreibt in die erste freie Stelle
             for (let i = 0; i < this.playlist.length; i++)
                 if (!this.playlist[i]) {
                     this.play_index = i
-                    this.playlist[i] = value
+                    this.playlist[i] = value // freie Stelle gefunden, vorher beenden
                     return
                 }
-            for (let i = 0; i < this.playlist.length - 1; i++)
+            for (let i = 0; i < this.playlist.length - 1; i++) // Einträge 1-7 nach 0-6 verschieben
                 this.playlist[i] = this.playlist[i + 1]
-            this.play_index = this.playlist.length - 1
+            this.play_index = this.playlist.length - 1 // in [7] neuen Wert eintragen
             this.playlist[this.play_index] = value
         }
 

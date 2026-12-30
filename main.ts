@@ -2,12 +2,30 @@ serial.mp3.ondisplay_event(function (zeile, von, bis, text) {
     oled.write_text(zeile, von, bis, text)
 })
 input.onButtonEvent(Button.A, input.buttonEventClick(), function () {
-    basic.clearScreen()
-    serial.mp3.play(5, 13, serial.mp3.e_repeat.playlist)
+    serial.mp3.run_command(serial.mp3.e_command.PLAY_PREVIOUS_TRACK)
+})
+input.onButtonEvent(Button.AB, input.buttonEventClick(), function () {
+    serial.mp3.run_command(serial.mp3.e_command.STOP)
 })
 input.onButtonEvent(Button.B, input.buttonEventClick(), function () {
+    serial.mp3.run_command(serial.mp3.e_command.PLAY_NEXT_TRACK)
+})
+input.onButtonEvent(Button.A, input.buttonEventValue(ButtonEvent.Hold), function () {
+    if (serial.mp3.status(serial.mp3.e_status.play_status) == 0) {
+        basic.clearScreen()
+        serial.mp3.play(5, 3, serial.mp3.e_repeat.einmal)
+    } else if (serial.mp3.status(serial.mp3.e_status.play_status) == 1) {
+        serial.mp3.run_command(serial.mp3.e_command.PAUSE)
+    } else if (serial.mp3.status(serial.mp3.e_status.play_status) == 2) {
+        serial.mp3.run_command(serial.mp3.e_command.RESUME)
+    }
+})
+input.onButtonEvent(Button.B, input.buttonEventValue(ButtonEvent.Hold), function () {
     basic.clearScreen()
-    serial.mp3.play(1, 11, serial.mp3.e_repeat.folder)
+    serial.mp3.set_playlist(0, 1, 11)
+    serial.mp3.set_playlist(4, 4, 1)
+    serial.mp3.set_playlist(2, 6, 4)
+    serial.mp3.play(1, 4, serial.mp3.e_repeat.playlist)
 })
 let r = 0
 let oled: serial.oled_class = null
@@ -15,10 +33,6 @@ oled = serial.oled.oled_new(serial.oled.pages.y64, false, true)
 oled.write_text(7, 0, 15, serial.oled.serial_oled_text("mp3_class-82"), serial.oled.align.right)
 serial.mp3.connect(SerialPin.C16, SerialPin.C17)
 serial.mp3.set_volume(20)
-serial.mp3.set_playlist(0, 1, 11)
-serial.mp3.set_playlist(4, 4, 1)
-serial.mp3.set_playlist(2, 6, 4)
-basic.showNumber(1)
 basic.forever(function () {
     if (serial.mp3.has_response(serial.mp3.e_response.PLAY_TRACK)) {
         r = serial.mp3.pop_response(serial.mp3.e_response.PLAY_TRACK)
@@ -35,9 +49,12 @@ basic.forever(function () {
     } else if (serial.mp3.has_response(serial.mp3.e_response.TRACK_NOT_FOUND)) {
         r = serial.mp3.pop_response(serial.mp3.e_response.TRACK_NOT_FOUND)
         basic.setLedColor(0xffff00)
+    } else if (serial.mp3.has_response(serial.mp3.e_response.ModuleReady)) {
+        r = serial.mp3.pop_response(serial.mp3.e_response.ModuleReady)
+        basic.showNumber(r)
     } else if (serial.mp3.has_response(serial.mp3.e_response.RESPONSE)) {
         r = serial.mp3.pop_response(serial.mp3.e_response.RESPONSE)
-        oled.log_text(serial.advanced.hex(r, "0x"), 9)
+        oled.log_text(serial.advanced.hex(r, "x"), 9)
     } else {
     	
     }

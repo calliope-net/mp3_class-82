@@ -113,7 +113,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
                     mp3.folder = ordner
                     mp3.track = titel // Math.min(Math.max(titel, 1), YX5300.MAX_TRACKS_PER_FOLDER)
                     if (repeat === e_repeat.folder)
-                        mp3.playlist_clear() // gespielte Titel werden angehängt (in mp3.play_track())
+                        mp3.playlist_clear(0) // gespielte Titel werden angehängt (in mp3.play_track())
                     else // e_repeat.einmal e_repeat.wiederholen
                         mp3.playlist[0] = ordner * 1000 + titel // den einen Titel an [0] eintragen
                 }
@@ -132,18 +132,22 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
                 switch (command) {
                     case e_command.PLAY_NEXT_TRACK:
                         if (mp3.track < mp3.max_tracks_in_folder) {
-                            mp3.track += 1
-                            //if (q_deviceState.playMode === ePlayMode.Track)
-                            //    q_deviceState.repeat = eMp3Repeat.einmal
-                            mp3.play_track() //   playTrackOnDevice()//q_deviceState
+                            mp3.track++ // += 1
+                            if (mp3.repeat_mode !== e_repeat.folder) {
+                                mp3.repeat_mode = e_repeat.folder // damit erscheint der Titel in der Playlist
+                                mp3.playlist_clear(1) // ab 2. Eintrag, aktueller bleibt stehen
+                            }
+                            mp3.play_track()
                         }
                         break
                     case e_command.PLAY_PREVIOUS_TRACK:
                         if (mp3.track > 1)
-                            mp3.track -= 1
-                        //if (q_deviceState.playMode === ePlayMode.Track)
-                        //    q_deviceState.repeat = eMp3Repeat.einmal
-                        mp3.play_track() // playTrackOnDevice() //q_deviceState
+                            mp3.track-- // -= 1
+                        if (mp3.repeat_mode !== e_repeat.folder) {
+                            mp3.repeat_mode = e_repeat.folder // damit erscheint der Titel in der Playlist
+                            mp3.playlist_clear(1)
+                        }
+                        mp3.play_track()
                         break
                     case e_command.INCREASE_VOLUME:
                         set_volume(mp3.volume + 1)
@@ -152,9 +156,11 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
                         set_volume(mp3.volume - 1)
                         break
                     case e_command.PAUSE:
+                        mp3.play_status = 2
                         mp3.send_command(YX5300.pause())
                         break
                     case e_command.RESUME:
+                        mp3.play_status = 1
                         mp3.send_command(YX5300.resume())
                         break
                     case e_command.STOP:
@@ -231,8 +237,8 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             if (mp3)
                 if (command === e_response.RESPONSE) { // hier wird der Code zurück gegeben und gelöscht, nicht der value
                     let r = mp3.response_codes[0]
-                    mp3.pop_response(r)
-                    return r
+                    let d = mp3.pop_response(r)
+                    return r << 16 | d
                 } else
                     return mp3.pop_response(command)
             else
