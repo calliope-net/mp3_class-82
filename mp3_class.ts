@@ -1,9 +1,8 @@
-// Gib deinen Code hier ein
-namespace serial { // mp3_class.ts
+
+namespace serial // mp3_class.ts
     /*
 
-    */
-
+    */ {
     // 2. Die Klasse selbst (kostet 0 Bytes in der .hex, solange create() nirgends aufgerufen wird!)
     export class mp3_class {
         public folder: number = 1  // Ordner
@@ -69,15 +68,56 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                     */
                     // 4. Prüfen, ob das End-Byte (Index 8 im Rest = 10. Byte) 0xEF (239) ist
                     if (rest_buffer.length == 9 && rest_buffer[8] == 0xEF) {
-                        this.store_response(rest_buffer[2], rest_buffer.getNumber(NumberFormat.UInt16BE, 4))
-                        if (mp3.mp3_onresponse_eventhandler)
-                            mp3.mp3_onresponse_eventhandler(rest_buffer[2])
+                        const value = rest_buffer.getNumber(NumberFormat.UInt16BE, 4)
+                        //this.store_response(rest_buffer[2], rest_buffer.getNumber(NumberFormat.UInt16BE, 4))
+                        //if (mp3.mp3_onresponse_eventhandler)
+                        //    mp3.mp3_onresponse_eventhandler(rest_buffer[2])
+
                         // Hier das gültige Paket verarbeiten oder in deine Queue (Array) pushen!
-                        this.handle_response(
+
+                        if (mp3.e_response.TrackFinished && this.previous_track_completed_response !== value) {
+                            // At end of playback we receive up to two TRACK_COMPLETED events.
+                            // We use the 1st TRACK_COMPLETED event to notify playback as complete
+                            // or to advance folder play. A following 2nd event with same playload is ignored
+                            //if (this.previous_track_completed_response !== value) {
+                            //if (mp3.mp3_onTrackCompletedEventHandler)
+                            //    mp3.mp3_onTrackCompletedEventHandler(this.folder, this.track) // Event auslösen wenn abonniert
+                            this.play_status = 0 // 0 Stopped, 1 Playing, 2 Pause
+                            this.store_response(rest_buffer[2], this.folder * 1000 + this.track)
+                            if (this.repeat_mode === mp3.e_repeat.folder) {
+                                this.track++                            // hier wird der Titel track+1 gestartet
+                                this.play_track()
+                            }
+                            else if (this.playlist && this.repeat_mode === mp3.e_repeat.playlist && this.playlist.length > ++this.play_index) {
+                                this.folder = Math.idiv(this.playlist[this.play_index], 1000)   // 0 xx___ Ordner bis 99
+                                this.track = this.playlist[this.play_index] % 1000              // 1 __xxx Track bis 255
+                                this.play_track()                       // hier wird der nächste Titel in der Playlist gestartet
+                            }
+                            this.previous_track_completed_response = value
+                            //}
+
+                        }
+                        else if (mp3.e_response.TRACK_NOT_FOUND) {
+                            this.play_status = 0 // 0 Stopped, 1 Playing, 2 Paused
+                            this.store_response(rest_buffer[2], this.folder * 1000 + this.track)
+                            if (this.max_tracks_in_folder > this.track) // this.track NOT_FOUND
+                                this.max_tracks_in_folder = this.track
+                            if (this.repeat_mode === mp3.e_repeat.wiederholen) { // am Ende wiederholen ab 1. Titel
+                                this.track = 1
+                                this.play_track()
+                            }
+                        }
+                        else {
+                            this.store_response(rest_buffer[2], value)
+                        }
+
+
+
+                        /* this.handle_response(
                             rest_buffer[2], // Response-Code; Das eigentliche Command-Byte (z. B. 0x3D = Track beendet)
                             rest_buffer[4], // High-Byte
                             rest_buffer[5]  // Low-Byte
-                        )
+                        ) */
                     }
                 }
                 basic.pause(100)
@@ -85,7 +125,7 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
         }
 
         // aufgerufen von read_serial_background
-        private handle_response(response_type: mp3.YX5300.ResponseType, daten_high: number, daten_low: number) {
+       /*  private handle_response(response_type: mp3.YX5300.ResponseType, daten_high: number, daten_low: number) {
             const payload = (daten_high << 8) | daten_low
 
             switch (response_type) {
@@ -143,7 +183,7 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                     this.query_FOLDER_COUNT = payload
                     break
             } // switch
-        }
+        } */
 
         public play_track(): void {
             this.previous_track_completed_response = -1
