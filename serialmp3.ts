@@ -216,13 +216,27 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         //% group="Response" subcategory="MP3 Player" color=#000080
         //% block="wenn %command" weight=5
         export function has_response(command: e_response) {
-            return mp3.has_response(command)
+            if (mp3)
+                if (command === e_response.RESPONSE)
+                    return mp3.response_codes.length > 0
+                else
+                    return mp3.has_response(command)
+            else
+                return false
         }
 
         //% group="Response" subcategory="MP3 Player" color=#000080
         //% block="pop_response %command" weight=4
         export function pop_response(command: e_response) {
-            return mp3.pop_response(command)
+            if (mp3)
+                if (command === e_response.RESPONSE) { // hier wird der Code zurück gegeben und gelöscht, nicht der value
+                    let r = mp3.response_codes[0]
+                    mp3.pop_response(r)
+                    return r
+                } else
+                    return mp3.pop_response(command)
+            else
+                return -1
         }
 
         // group="Response" subcategory="MP3 Player" color=#000080
@@ -330,7 +344,10 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             //% block="Anzahl Titel im Ordner (0x4E)"
             FolderTracks = 0x4E,
             //% block="Anzahl Ordner (0x4F)"
-            TotalFolders = 0x4F
+            TotalFolders = 0x4F,
+
+            //% block="irgend eine Response"
+            RESPONSE = 0
         }
 
 

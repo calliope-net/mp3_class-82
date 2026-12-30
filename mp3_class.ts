@@ -244,6 +244,8 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             return this.response_codes.indexOf(cmd) >= 0
         }
 
+
+
         // ========== Playlist
 
         public playlist_clear() {

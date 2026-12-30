@@ -26,7 +26,23 @@ namespace serial { //advanced.ts
 
 
         //% group="Funktionen" color=#54C9C9 advanced=true
-        //% block="25 LED x→0..4 %x n↑0..31 %n" weight=5
+        //% block="Zahl %n → HEX || %h" weight=5
+        //% h.defl=h
+        export function hex(n: number, h?: string): string {
+            let hexstring = ""
+            do {
+                hexstring = "0123456789AbCdEF".charAt(n % 16) + hexstring
+                n >>= 4 
+            } while (n > 0)
+            if (h)
+                return h + hexstring
+            else
+                return hexstring
+        }
+
+
+        //% group="Funktionen" color=#54C9C9 advanced=true
+        //% block="25 LED x→0..4 %x n↑0..31 %n" weight=4
         //% x.min=0 x.max=4 n.min=0 n.max=31
         export function plot25LED(x: number, n: number) {
             if (x >= 0 && x <= 4) {// (between(x, 0, 4)) {

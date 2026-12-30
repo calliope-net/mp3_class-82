@@ -35,6 +35,8 @@ basic.forever(function () {
     } else if (serial.mp3.has_response(serial.mp3.e_response.TRACK_NOT_FOUND)) {
         r = serial.mp3.pop_response(serial.mp3.e_response.TRACK_NOT_FOUND)
         basic.setLedColor(0xffff00)
+    } else if (serial.mp3.has_response(serial.mp3.e_response.RESPONSE)) {
+        r = serial.mp3.pop_response(serial.mp3.e_response.RESPONSE)
     } else {
     	
     }
