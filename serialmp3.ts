@@ -35,7 +35,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
     //% group="Serial MP3 Player YX6300" subcategory="MP3 Player" color=#000080
     //% block="MP3 Player RX %rx TX %tx" weight=8
     //% rx.defl=SerialPin.C16 tx.defl=SerialPin.C17
-    export function mp3_connect(rx: SerialPin, tx: SerialPin): void {
+    export function connect(rx: SerialPin, tx: SerialPin): void {
         mp3 = new mp3_class(rx, tx)
 
         if (mp3) {
@@ -47,7 +47,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             mp3_run_command(e_mp3_command.RESET)    // Block
 
             mp3.send_command(YX5300.unmute())
-            mp3_set_volume(30)                      // Block
+            set_volume(30)                      // Block
             //
         } else
             basic.showNumber(0)
@@ -56,7 +56,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
     //% group="Serial MP3 Player YX6300" subcategory="MP3 Player" color=#000080
     //% block="Lautstärke %volume" weight=6
     //% volume.min=0 volume.max=30 volume.defl=20
-    export function mp3_set_volume(volume: number): void {
+    export function set_volume(volume: number): void {
         if (mp3 && volume >= 0 && volume <= 30) {
             mp3.volume = volume
             mp3.send_command(YX5300.setVolume(volume))
@@ -66,13 +66,13 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
 
     //% group="Serial MP3 Player YX6300" subcategory="MP3 Player" color=#000080
     //% block="response_codes" weight=5
-    export function mp3_response_codes() {
+    export function response_codes() {
         return mp3.response_codes
     }
 
 
 
-    export const enum e_mp3_status {
+    export const enum e_status {
         Ordner,
         Titel,
         //% block="Lautstärke"
@@ -99,23 +99,23 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
     //% group="Serial MP3 Player YX6300" subcategory="MP3 Player" color=#000080
     //% block="MP3 %e || Ordner %ordner" weight=4
     //% ordner.min=1 ordner.max=99 ordner.defl=1
-    export function mp_status(e: e_mp3_status, ordner?: number): number {
+    export function status(e: e_status, ordner?: number): number {
         if (mp3) {
 
             switch (e) {
-                case e_mp3_status.Ordner:
+                case e_status.Ordner:
                     return mp3.folder
-                case e_mp3_status.Titel:
+                case e_status.Titel:
                     return mp3.track
-                case e_mp3_status.Volume:
+                case e_status.Volume:
                     return mp3.volume
 
-                case e_mp3_status.sdCardReady:
+                case e_status.sdCardReady:
                     //const r = q_deviceState ? q_deviceState.sdCardReady : false
                     //return r ? 1 : 0
                     return mp3.sdcard_ready
 
-                case e_mp3_status.playStatus:
+                case e_status.playStatus:
                     return mp3.play_status
 
 
@@ -172,7 +172,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
 
 
 
-    export const enum e_mp3_repeat {
+    export const enum e_repeat {
         einmal = 0,
         wiederholen = 1,
         //% block="Ordner bis Ende"
@@ -186,9 +186,9 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
     //% block="spiele Ordner %ordner Titel %titel || %repeat" weight=48
     //% ordner.min=1 ordner.max=99 ordner.defl=1 titel.min=1 titel.max=255 titel.defl=1
     //% e_mp3_repeat.defl=eMp3Repeat.einmal
-    export function mp3_play_track(ordner: number, titel: number, repeat = e_mp3_repeat.einmal): void {
+    export function mp3_play_track(ordner: number, titel: number, repeat = e_repeat.einmal): void {
         if (mp3) {
-            if (repeat === e_mp3_repeat.playlist) {
+            if (repeat === e_repeat.playlist) {
                 mp3.play_index = 0                                          // Playlist von vorn beginnen
                 mp3.folder = Math.idiv(mp3.playlist[mp3.play_index], 1000)  // 0 xx___ Ordner bis 99
                 mp3.track = mp3.playlist[mp3.play_index] % 1000             // 1 __xxx Track bis 255
@@ -228,10 +228,10 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
                     mp3.play_track() // playTrackOnDevice() //q_deviceState
                     break
                 case e_mp3_command.INCREASE_VOLUME:
-                    mp3_set_volume(mp3.volume + 1)
+                    set_volume(mp3.volume + 1)
                     break
                 case e_mp3_command.DECREASE_VOLUME:
-                    mp3_set_volume(mp3.volume - 1)
+                    set_volume(mp3.volume - 1)
                     break
                 case e_mp3_command.PAUSE:
                     mp3.send_command(YX5300.pause())
@@ -274,7 +274,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
     //% block="Playlist %index Ordner %ordner Titel %titel" weight=3
     //% index.min=0 index.max=7 index.defl=0
     //% ordner.min=1 ordner.max=99 ordner.defl=1 titel.min=1 titel.max=255 titel.defl=1
-    export function mp3_set_playlist(index: number, ordner: number, titel: number) {
+    export function set_playlist(index: number, ordner: number, titel: number) {
         if (mp3 && index >= 0 && index < mp3.playlist.length)
             mp3.playlist[index] = ordner * 1000 + titel
     }
