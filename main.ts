@@ -22,6 +22,7 @@ input.onButtonEvent(Button.A, input.buttonEventValue(ButtonEvent.Hold), function
 })
 input.onButtonEvent(Button.B, input.buttonEventValue(ButtonEvent.Hold), function () {
     basic.clearScreen()
+    serial.mp3.clear_playlist(0)
     serial.mp3.set_playlist(0, 1, 11)
     serial.mp3.set_playlist(4, 4, 1)
     serial.mp3.set_playlist(2, 6, 4)
@@ -32,7 +33,7 @@ let oled: serial.oled_class = null
 oled = serial.oled.oled_new(serial.oled.pages.y64, false, true)
 oled.write_text(7, 0, 15, serial.oled.serial_oled_text("mp3_class-82"), serial.oled.align.right)
 serial.mp3.connect(SerialPin.C16, SerialPin.C17)
-serial.mp3.set_volume(20)
+serial.mp3.set_volume(25)
 basic.forever(function () {
     if (serial.mp3.has_response(serial.mp3.e_response.PLAY_TRACK)) {
         r = serial.mp3.pop_response(serial.mp3.e_response.PLAY_TRACK)

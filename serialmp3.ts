@@ -255,6 +255,16 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
 
         // ========== group="Playlist" subcategory="MP3 Player" color=#000080
 
+
+
+        //% group="Playlist" subcategory="MP3 Player" color=#000080
+        //% block="Playlist löschen ab %ab" weight=9
+        //% ab.min=0 ab.max=7 ab.defl=0
+        export function clear_playlist(ab: number) {
+            if (mp3)
+                mp3.playlist_clear(ab)
+        }
+
         //% group="Playlist" subcategory="MP3 Player" color=#000080
         //% block="Playlist %index Ordner %ordner Titel %titel" weight=8
         //% index.min=0 index.max=7 index.defl=0
