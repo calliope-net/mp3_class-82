@@ -5,31 +5,37 @@ namespace serial // mp3_class.ts
     */ {
     // 2. Die Klasse selbst (kostet 0 Bytes in der .hex, solange create() nirgends aufgerufen wird!)
     export class mp3_class {
-        public folder: number = 1  // Ordner
-        public track: number = 1   // Titel
-        public volume: number = 20 // Lautstärke
+        // Programm Status (nicht vom mp3 Modul)
+        public folder: number = 1   // Ordner
+        public track: number = 1    // Titel
+        public volume: number = 20  // Lautstärke
+        public play_status = 0      // 0 Stopped, 1 Playing, 2 Paused
+        public repeat_mode: mp3.e_repeat = mp3.e_repeat.einmal // bei playMp3TrackFromFolder-Block gespeichert; einmal=0, wiederholen=1, folder=2, playlist=4
+        //public sdcard_ready = 0 // 0 nicht bereit 2 SD bereit (1 wäre USB Stick); Ergebnis von INIT; nur für mp3Status-Block
 
+
+        //public last_response_type: mp3.YX5300.ResponseType = 0 // != 0 -> Anzeige aktualisieren, wird danach auf 0 gesetzt
+        public max_tracks_in_folder: number = mp3.YX5300.MAX_TRACKS_PER_FOLDER // max bei PLAY_NEXT_TRACK; bei TrackNotFound auf q_track gesetzt und bei playMp3TrackFromFolder auf 255
+        private previous_track_completed_response: number = -1 // verhindert doppelte TrackCompleted Response vom MP3 Modul
+
+
+        // QUERY bedeutet - es kommt eine Response mit dem CommandCode
+        /*   private query_VOLUME = 0 //
+          private query_TOTAL_TRACK_COUNT = 0
+          private query_TRACK = 0
+          private query_FOLDER_TRACK_COUNT = 0
+          private query_FOLDER_COUNT = 0
+   */
+
+        // Array für letzte 8 Response Code und Daten vom mp3 Modul
+        public response_codes: mp3.e_response[] = []
+        private response_values: number[] = []
+
+        // Playlist
         public readonly playlist: number[] // readonly immer 8 Elemente
         public play_index: number = 0 // aktueller Titel in der Playlist
         public edit_index: number = 0 // aktuelle Eingabezeile in der Playlist (KeyPad)
 
-        public repeat_mode: mp3.e_repeat = mp3.e_repeat.einmal // bei playMp3TrackFromFolder-Block gespeichert; einmal=0, wiederholen=1, folder=2, playlist=4
-        public last_response_type: mp3.YX5300.ResponseType = 0 // != 0 -> Anzeige aktualisieren, wird danach auf 0 gesetzt
-        public max_tracks_in_folder: number = mp3.YX5300.MAX_TRACKS_PER_FOLDER // max bei PLAY_NEXT_TRACK; bei TrackNotFound auf q_track gesetzt und bei playMp3TrackFromFolder auf 255
-        private previous_track_completed_response: number = -1 // verhindert doppelte TrackCompleted Responsen vom MP3 Modul
-
-        public play_status = 0 // 0 Stopped, 1 Playing, 2 Paused; Ergebnis von QUERY_STATUS; nur für mp3Status-Block
-        public sdcard_ready = 0 // 0 nicht bereit 2 SD bereit (1 wäre USB Stick); Ergebnis von INIT; nur für mp3Status-Block
-
-        // QUERY bedeutet - es kommt eine Response mit dem CommandCode
-        private query_VOLUME = 0 //
-        private query_TOTAL_TRACK_COUNT = 0
-        private query_TRACK = 0
-        private query_FOLDER_TRACK_COUNT = 0
-        private query_FOLDER_COUNT = 0
-
-        public response_codes: mp3.e_response[] = []
-        private response_values: number[] = []
 
         constructor(rx: SerialPin, tx: SerialPin) {
             serial.redirect(rx, tx, BaudRate.BaudRate9600)
@@ -207,6 +213,24 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             basic.pause(mp3.YX5300.REQUIRED_PAUSE_BETWEEN_COMMANDS_MILLIS)
             //basic.showNumber(command.length)
         }
+
+       /*  public status(e: mp3.e_status): number {
+            // Programm Status (nicht vom mp3 Modul)
+            switch (e) {
+                case mp3.e_status.folder:
+                    return this.folder
+                case mp3.e_status.track:
+                    return this.track
+                case mp3.e_status.volume:
+                    return this.volume
+                case mp3.e_status.play_status:
+                    return this.play_status
+                case mp3.e_status.repeat_mode:
+                    return this.repeat_mode
+                default:
+                    return 0
+            }
+        } */
 
 
 

@@ -21,36 +21,25 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
 
     */ {
     export namespace mp3 {
-        // ========== group="Serial MP3 Player YX6300" subcategory="MP3 Player" color=#000080
 
         let mp3: mp3_class = null
 
         //export let mp3_onresponse_eventhandler: (response: YX5300.ResponseType) => void
-
         //export let mp3_onTrackStartedEventHandler: (ordner: number, titel: number) => void
         //export let mp3_onTrackCompletedEventHandler: (ordner: number, titel: number) => void
         export let ondisplay_eventhandler: (zeile: number, von: number, bis: number, text: string) => void
 
+
+        // ========== group="Serial MP3 Player YX6300" subcategory="MP3 Player" color=#000080
 
         //% group="Serial MP3 Player YX6300" subcategory="MP3 Player" color=#000080
         //% block="MP3 Player RX %rx TX %tx" weight=8
         //% rx.defl=SerialPin.C16 tx.defl=SerialPin.C17
         export function connect(rx: SerialPin, tx: SerialPin): void {
             mp3 = new mp3_class(rx, tx)
-
-            if (mp3) {
-                //mp3.send_command(YX5300.reset()) // ergänzt
-                //basic.pause(800) // control.waitMicros(3000000) // 3s
-                //mp3.send_command(YX5300.selectDeviceTfCard())
-                //basic.pause(200) // control.waitMicros(500 * 1000) // 0,5s
-
-                run_command(e_command.RESET)    // Block
-
-                mp3.send_command(YX5300.unmute())
-                set_volume(30)                      // Block
-                //
-            } else
-                basic.showNumber(0)
+            run_command(e_command.RESET)    // Block
+            mp3.send_command(YX5300.unmute())
+            set_volume(30)                  // Block
         }
 
         //% group="Serial MP3 Player YX6300" subcategory="MP3 Player" color=#000080
@@ -63,124 +52,40 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             }
         }
 
-
-        //% group="Serial MP3 Player YX6300" subcategory="MP3 Player" color=#000080
-        //% block="response_codes" weight=5
-        export function response_codes() {
-            return mp3.response_codes
-        }
-
-        //% group="Serial MP3 Player YX6300" subcategory="MP3 Player" color=#000080
-        //% block="pop_response %command" weight=5
-        export function pop_response(command: e_response) {
-            return mp3.pop_response(command)
-        }
-
-        //% group="Serial MP3 Player YX6300" subcategory="MP3 Player" color=#000080
-        //% block="has_response %command" weight=5
-        export function has_response(command: e_response) {
-            return mp3.has_response(command)
-        }
-
         export const enum e_status {
-            Ordner,
-            Titel,
+            //% block="Ordner"
+            folder,
+            //% block="Titel"
+            track,
             //% block="Lautstärke"
-            Volume,
-
-            //% block="SD Karte bereit (=2)"
-            sdCardReady,
+            volume,
             //% block="Abspielstatus (=1 Playing)"
-            playStatus,
-            /* 
-                    // QUERY bedeutet - es kommt eine Response mit dem CommandCode
-                    //% block="4e Anzahl Titel im Ordner:"
-                    qFOLDER_TRACK_COUNT,
-                    //% block="43 Lautstärke"
-                    qVOLUME,
-                    //% block="48 Anzahl Audiodateien auf der SD Karte"
-                    qTOTAL_TRACK_COUNT,
-                    //% block="4c globaler FAT-Dateiindex auf der SD Karte"
-                    qTRACK,
-                    //% block="4f Anzahl Ordner, Unterordner auf der SD Karte"
-                    qFOLDER_COUNT */
+            play_status,            // 0 Stopped, 1 Playing, 2 Paused
+            //% block="Wiederholen"
+            repeat_mode,            // 0 einmal, 1 wiederholen, 2 folder, 4 playlist
         }
 
         //% group="Serial MP3 Player YX6300" subcategory="MP3 Player" color=#000080
-        //% block="MP3 %e || Ordner %ordner" weight=4
-        //% ordner.min=1 ordner.max=99 ordner.defl=1
-        export function status(e: e_status, ordner?: number): number {
+        //% block="MP3 %e" weight=4
+        export function status(e: e_status): number {
             if (mp3) {
-
                 switch (e) {
-                    case e_status.Ordner:
+                    case e_status.folder:
                         return mp3.folder
-                    case e_status.Titel:
+                    case e_status.track:
                         return mp3.track
-                    case e_status.Volume:
+                    case e_status.volume:
                         return mp3.volume
-
-                    case e_status.sdCardReady:
-                        //const r = q_deviceState ? q_deviceState.sdCardReady : false
-                        //return r ? 1 : 0
-                        return mp3.sdcard_ready
-
-                    case e_status.playStatus:
+                    case e_status.play_status:
                         return mp3.play_status
-
-
-                    // QUERY bedeutet - es kommt eine Response mit dem CommandCode
-                    /* case eMp3Status.qVOLUME:
-                        sendCommand(YX5300.queryVolume())
-                        basic.pause(100)
-                        return q_QUERY_VOLUME
-        
-                    case eMp3Status.qTOTAL_TRACK_COUNT:
-                        sendCommand(YX5300.queryTotalTrackCount())
-                        basic.pause(100)
-                        return q_QUERY_TOTAL_TRACK_COUNT
-        
-                    case eMp3Status.qTRACK:
-                        sendCommand(YX5300.queryTrack())
-                        basic.pause(100)
-                        return q_QUERY_TRACK
-        
-                    case eMp3Status.qFOLDER_TRACK_COUNT:
-                        if (ordner === undefined)
-                            ordner = mp3.folder
-                        sendCommand(YX5300.queryFolderTrackCount(ordner))
-                        basic.pause(100)
-                        return q_QUERY_FOLDER_TRACK_COUNT
-        
-                    case eMp3Status.qFOLDER_COUNT:
-                        sendCommand(YX5300.queryFolderCount())
-                        basic.pause(100)
-                        return q_QUERY_FOLDER_COUNT
-         */
+                    case e_status.repeat_mode:
+                        return mp3.repeat_mode // :e_repeat
                     default:
                         return 0
                 }
             } else
                 return 0
         }
-
-
-
-        // ========== group="MP3 Kommandos" subcategory="MP3 Player" color=#000080
-
-        // group="MP3 Kommandos" subcategory="MP3 Player" color=#000080 deprecated=1
-        // block="spiele Ordner %ordner Titel %titel und warte bis Titelende" weight=49
-        // ordner.min=1 ordner.max=99 titel.min=1 titel.max=255
-        /* export function playMp3Track(ordner: number, titel: number): void {
-            playMp3TrackFromFolder(ordner, titel, eMp3Repeat.einmal)
-            while (q_deviceState.isPlaying) {
-                basic.pause(250)
-                sendCommand(YX5300.queryStatus())
-                basic.pause(250)
-            }
-        } */
-
-
 
         export const enum e_repeat {
             einmal = 0,
@@ -192,8 +97,11 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         }
 
 
+
+        // ========== group="MP3 Kommandos" subcategory="MP3 Player" color=#000080
+
         //% group="MP3 Kommandos" subcategory="MP3 Player" color=#000080
-        //% block="spiele Ordner %ordner Titel %titel || %repeat" weight=48
+        //% block="spiele Ordner %ordner Titel %titel || %repeat" weight=8
         //% ordner.min=1 ordner.max=99 ordner.defl=1 titel.min=1 titel.max=255 titel.defl=1
         //% e_mp3_repeat.defl=eMp3Repeat.einmal
         export function play(ordner: number, titel: number, repeat = e_repeat.einmal): void {
@@ -214,12 +122,9 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             }
         }
 
-
-
-
         //% group="MP3 Kommandos" subcategory="MP3 Player" color=#000080
-        //% block="MP3 %command" weight=45
-        export function run_command(command: e_command): void {
+        //% block="MP3 %command" weight=5
+        export function run_command(command: e_command): void { // sendet seriell an mp3 Modul
             if (mp3)
                 switch (command) {
                     case e_command.PLAY_NEXT_TRACK:
@@ -272,16 +177,70 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
                 } // switch
         }
 
+        export const enum e_command {
+            //% block="spiele nächsten Titel"
+            PLAY_NEXT_TRACK,
+            //% block="spiele vorherigen Titel"
+            PLAY_PREVIOUS_TRACK,
+            //% block="Lautstärke erhöhen"
+            INCREASE_VOLUME,
+            //% block="Lautstärke senken"
+            DECREASE_VOLUME,
+            //% block="pausieren"
+            PAUSE,
+            //% block="fortsetzen"
+            RESUME,
+            //% block="stoppen"
+            STOP,
+            //% block="stumm schalten"
+            MUTE,
+            //% block="laut schalten"
+            UNMUTE,
+            //% block="spiele zufälligen Titel"
+            RANDOM,
+            RESET,
+
+            //QUERY_VOLUME,
+            //QUERY_TRACK,
+            //QUERY_FOLDER_TRACK_COUNT,
+            //QUERY_FOLDER_COUNT
+        }
+
+
+
+        // ========== group="Response" subcategory="MP3 Player" color=#000080
+
+        //% group="Response" subcategory="MP3 Player" color=#000080
+        //% block="wenn %command" weight=5
+        export function has_response(command: e_response) {
+            return mp3.has_response(command)
+        }
+
+        //% group="Response" subcategory="MP3 Player" color=#000080
+        //% block="pop_response %command" weight=4
+        export function pop_response(command: e_response) {
+            return mp3.pop_response(command)
+        }
+
+        // group="Response" subcategory="MP3 Player" color=#000080
+        // block="response_codes" weight=3
+        //export function response_codes() {
+        //    return mp3.response_codes
+        //}
+
+
+
+
         /* function sendCommand(command: Buffer): void {
             serial.writeBuffer(command)
             basic.pause(YX5300.REQUIRED_PAUSE_BETWEEN_COMMANDS_MILLIS) // control.waitMicros(1000 * YX5300.REQUIRED_PAUSE_BETWEEN_COMMANDS_MILLIS)
         } */
 
 
-        // ========== 
+        // ========== group="Playlist" subcategory="MP3 Player" color=#000080
 
-        //% group="MP3 Kommandos" subcategory="MP3 Player" color=#000080
-        //% block="Playlist %index Ordner %ordner Titel %titel" weight=3
+        //% group="Playlist" subcategory="MP3 Player" color=#000080
+        //% block="Playlist %index Ordner %ordner Titel %titel" weight=8
         //% index.min=0 index.max=7 index.defl=0
         //% ordner.min=1 ordner.max=99 ordner.defl=1 titel.min=1 titel.max=255 titel.defl=1
         export function set_playlist(index: number, ordner: number, titel: number) {
@@ -289,57 +248,8 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
                 mp3.playlist[index] = ordner * 1000 + titel
         }
 
-        //% group="MP3 Kommandos" subcategory="MP3 Player" color=#000080
-        //% block="Playlist[]" weight=2
-        export function get_playlist() {
-            if (mp3)
-                return mp3.playlist
-            else
-                return []
-        }
-
-
-/* 
-
-        // ========== group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
-
-        // group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
-        // block="wenn Response" weight=7
-        // draggableParameters=reporter
-        export function mp3_onresponse_event(cb: (response: YX5300.ResponseType) => void) {
-            mp3_onresponse_eventhandler = cb
-        }
-
-
-        // group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
-        // block="wenn MP3 Titel beginnt" weight=6
-        // draggableParameters=reporter
-        export function mp3_onTrackStartedEvent(cb: (ordner: number, titel: number) => void) {
-            mp3_onTrackStartedEventHandler = cb
-        }
-
-
-
-        // group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
-        // block="wenn MP3 Titel endet" weight=5
-        // draggableParameters=reporter
-        export function mp3_onTrackCompletedEvent(cb: (ordner: number, titel: number) => void) {
-            mp3_onTrackCompletedEventHandler = cb
-        }
-
- */
-
-        //% group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
-        //% block="Display" weight=4
-        //% draggableParameters=reporter
-        export function ondisplay_event(cb: (zeile: number, von: number, bis: number, text: string) => void) {
-            ondisplay_eventhandler = cb
-        }
-
-
-
-        //% group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
-        //% block="Display Playlist" weight=3
+        //% group="Playlist" subcategory="MP3 Player" color=#000080
+        //% block="Display Playlist" weight=6
         export function display_playlist() {
             if (mp3 && ondisplay_eventhandler) {
                 //onMp3DisplayEventHandler(0, 9, 15, control.millis().toString())
@@ -382,50 +292,44 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         }
 
 
+
+        //% group="Playlist" subcategory="MP3 Player" color=#000080
+        //% block="Display" weight=4
+        //% draggableParameters=reporter
+        export function ondisplay_event(cb: (zeile: number, von: number, bis: number, text: string) => void) {
+            ondisplay_eventhandler = cb
+        }
+
+
+
+        //% group="Playlist" subcategory="MP3 Player" color=#000080
+        //% block="Playlist[]" weight=2
+        export function get_playlist() {
+            if (mp3)
+                return mp3.playlist
+            else
+                return []
+        }
+
+
+
+
         // group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
         // block="Display aktualisieren" weight=2
- /*        export function display_changed() {
-            if (mp3 && mp3.last_response_type > 0) {
-                mp3.last_response_type = 0
-                return true
-            } else
-                return false
-        }
- */
+        /*        export function display_changed() {
+                   if (mp3 && mp3.last_response_type > 0) {
+                       mp3.last_response_type = 0
+                       return true
+                   } else
+                       return false
+               }
+        */
 
 
 
 
         // ========== ENUMs
 
-        export const enum e_command {
-            //% block="spiele nächsten Titel"
-            PLAY_NEXT_TRACK,
-            //% block="spiele vorherigen Titel"
-            PLAY_PREVIOUS_TRACK,
-            //% block="Lautstärke erhöhen"
-            INCREASE_VOLUME,
-            //% block="Lautstärke senken"
-            DECREASE_VOLUME,
-            //% block="pausieren"
-            PAUSE,
-            //% block="fortsetzen"
-            RESUME,
-            //% block="stoppen"
-            STOP,
-            //% block="stumm schalten"
-            MUTE,
-            //% block="laut schalten"
-            UNMUTE,
-            //% block="spiele zufälligen Titel"
-            RANDOM,
-            RESET,
-
-            //QUERY_VOLUME,
-            //QUERY_TRACK,
-            //QUERY_FOLDER_TRACK_COUNT,
-            //QUERY_FOLDER_COUNT
-        }
 
 
 
@@ -506,26 +410,26 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
                 QUERY_FOLDER_COUNT = 0x4f       // alle FAT Ordner, Unterordner auch versteckte
             }
 
-            export const enum ResponseType {
-                RESPONSE_INVALID = 0x00,
-                RESPONSE_START_BYTE = 0x7e,
-                RESPONSE_VER_BYTE = 0xff,
-                RESPONSE_ENDING_BYTE = 0xef,
-                //TF_CARD_INSERT = 0x3a,
-                //TF_CARD_REMOVE = 0x3b,          // eingefügt
-                TRACK_COMPLETED = 0x3d,
-                INIT = 0x3f,                    // eingefügt
-                TRACK_NOT_FOUND = 0x40,
-                //ACK = 0x41,
-
-                // QUERY bedeutet - es kommt eine Response mit dem CommandCode
-                QUERY_STATUS = 0x42,
-                QUERY_VOLUME = 0x43,
-                QUERY_TOTAL_TRACK_COUNT = 0x48, // eingefügt
-                QUERY_TRACK = 0x4c,
-                QUERY_FOLDER_TRACK_COUNT = 0x4e,
-                QUERY_FOLDER_COUNT = 0x4f,
-            }
+            /*   export const enum ResponseType {
+                  RESPONSE_INVALID = 0x00,
+                  RESPONSE_START_BYTE = 0x7e,
+                  RESPONSE_VER_BYTE = 0xff,
+                  RESPONSE_ENDING_BYTE = 0xef,
+                  //TF_CARD_INSERT = 0x3a,
+                  //TF_CARD_REMOVE = 0x3b,          // eingefügt
+                  TRACK_COMPLETED = 0x3d,
+                  INIT = 0x3f,                    // eingefügt
+                  TRACK_NOT_FOUND = 0x40,
+                  //ACK = 0x41,
+  
+                  // QUERY bedeutet - es kommt eine Response mit dem CommandCode
+                  QUERY_STATUS = 0x42,
+                  QUERY_VOLUME = 0x43,
+                  QUERY_TOTAL_TRACK_COUNT = 0x48, // eingefügt
+                  QUERY_TRACK = 0x4c,
+                  QUERY_FOLDER_TRACK_COUNT = 0x4e,
+                  QUERY_FOLDER_COUNT = 0x4f,
+              } */
             /*
     1. Aktive Abfrage per 0x48 (QUERY_TOTAL_TRACK_COUNT) oder 0x3F (QUERY_ONLINE_DEVICES):
         • Über 0x48: Sende 0x48 (Gesamtanzahl der Tracks). Kommt eine Zahl > 0 zurück, steckt eine lesbare SD-Karte mit MP3s drin. Kommt 0 zurück oder antwortet der Chip mit dem Fehlercode 0x40 (ERROR) (Parameter 0x01 = Modul beschäftigt / keine Karte bzw. 0x03 / 0x04 = SD-Karte nicht gefunden / Lesefehler), fehlt die Karte.

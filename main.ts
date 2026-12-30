@@ -1,3 +1,6 @@
+serial.mp3.ondisplay_event(function (zeile, von, bis, text) {
+	
+})
 input.onButtonEvent(Button.A, input.buttonEventClick(), function () {
     basic.clearScreen()
     serial.mp3.play(2, 3, serial.mp3.e_repeat.folder)
@@ -7,7 +10,6 @@ input.onButtonEvent(Button.B, input.buttonEventClick(), function () {
     serial.mp3.play(1, 1, serial.mp3.e_repeat.playlist)
 })
 let r = 0
-let response_list: number[] = []
 let oled = serial.oled_new(serial.oled_pages.y64, false, true)
 oled.oled_write_text(7, 0, 15, serial.oled_text("mp3_class-82"), serial.oled_align.right)
 serial.mp3.connect(SerialPin.C16, SerialPin.C17)
@@ -15,16 +17,18 @@ serial.mp3.set_playlist(0, 1, 11)
 serial.mp3.set_playlist(1, 6, 4)
 basic.showNumber(1)
 basic.forever(function () {
-    if (serial.mp3.has_response(serial.mp3.e_response.TrackFinished)) {
-        r = serial.mp3.pop_response(serial.mp3.e_response.TrackFinished)
-        oled.oled_write_text(0, 0, 15, r)
-        serial.plot25LED(0, Math.idiv(r, 1000))
-        serial.plot25LED(1, r % 1000)
-    } else if (serial.mp3.has_response(serial.mp3.e_response.PLAY_TRACK)) {
+    if (serial.mp3.has_response(serial.mp3.e_response.PLAY_TRACK)) {
         r = serial.mp3.pop_response(serial.mp3.e_response.PLAY_TRACK)
         oled.oled_write_text(1, 0, 15, r)
         serial.plot25LED(3, Math.idiv(r, 1000))
         serial.plot25LED(4, r % 1000)
+        basic.setLedColor(0x0000ff)
+    } else if (serial.mp3.has_response(serial.mp3.e_response.TrackFinished)) {
+        r = serial.mp3.pop_response(serial.mp3.e_response.TrackFinished)
+        oled.oled_write_text(0, 0, 15, r)
+        serial.plot25LED(0, Math.idiv(r, 1000))
+        serial.plot25LED(1, r % 1000)
+        basic.setLedColor(0xff0000)
     } else {
     	
     }
