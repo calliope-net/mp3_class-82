@@ -17,10 +17,12 @@ basic.showNumber(1)
 basic.forever(function () {
     if (serial.mp3.has_response(serial.mp3.e_response.TrackFinished)) {
         r = serial.mp3.pop_response(serial.mp3.e_response.TrackFinished)
+        oled.oled_write_text(0, 0, 15, r)
         serial.plot25LED(0, Math.idiv(r, 1000))
         serial.plot25LED(1, r % 1000)
     } else if (serial.mp3.has_response(serial.mp3.e_response.PLAY_TRACK)) {
         r = serial.mp3.pop_response(serial.mp3.e_response.PLAY_TRACK)
+        oled.oled_write_text(1, 0, 15, r)
         serial.plot25LED(3, Math.idiv(r, 1000))
         serial.plot25LED(4, r % 1000)
     } else {
