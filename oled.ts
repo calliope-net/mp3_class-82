@@ -160,14 +160,15 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
         }
 
         //% group="Text" color="#007FFF" subcategory="OLED Display"
-        //% block="Log %oled Text %value" weight=6
+        //% block="Log %oled Text %value || von %col bis %end" weight=6
+        //% col.min=0 col.max=15 col.defl=0 end.min=0 end.max=15 end.defl=15
         //% value.shadow=serial_oled_text
-        public log_text(value: any) {
+        public log_text(value: any, col = 0, end = 15) {
             if (this.log_array.length >= this.rows)
                 this.log_array.shift() // [0] entfernen
             this.log_array.push(convertToText(value))
             for (let i = 0; i < this.log_array.length; i++)
-                this.write_text(i, 0, 15, this.log_array[i])
+                this.write_text(i, col, end, this.log_array[i])
         }
 
 

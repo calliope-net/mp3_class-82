@@ -3,7 +3,7 @@ serial.mp3.ondisplay_event(function (zeile, von, bis, text) {
 })
 input.onButtonEvent(Button.A, input.buttonEventClick(), function () {
     basic.clearScreen()
-    serial.mp3.play(5, 13, serial.mp3.e_repeat.folder)
+    serial.mp3.play(5, 13, serial.mp3.e_repeat.playlist)
 })
 input.onButtonEvent(Button.B, input.buttonEventClick(), function () {
     basic.clearScreen()
@@ -37,6 +37,7 @@ basic.forever(function () {
         basic.setLedColor(0xffff00)
     } else if (serial.mp3.has_response(serial.mp3.e_response.RESPONSE)) {
         r = serial.mp3.pop_response(serial.mp3.e_response.RESPONSE)
+        oled.log_text(serial.advanced.hex(r, "0x"), 9)
     } else {
     	
     }
