@@ -114,6 +114,7 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
                     //let pad = len - text.length
                     let leftPad = (align == oled_align.right) ? len - text.length : 0
 
+                    this.line_buffer.fill(0)
                     // der Anfang vom Buffer 0..6 wird initialisiert und ändert sich nicht mehr; Daten ab Offset 7..135
                     // Cursor Positionierung an den Anfang jeder Page
                     this.line_buffer[0] = x80_1Com // CONTROL+1Command

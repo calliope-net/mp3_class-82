@@ -23,7 +23,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
     export namespace mp3 {
 
         let mp3: mp3_class = null
-      
+
         export let ondisplay_eventhandler: (zeile: number, von: number, bis: number, text: string) => void
 
 
@@ -242,41 +242,29 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         //% block="Display Playlist" weight=6
         export function display_playlist() {
             if (mp3 && ondisplay_eventhandler) {
-                //onMp3DisplayEventHandler(0, 9, 15, control.millis().toString())
-                //basic.showNumber(q_playlist2.length)
+
                 for (let zeile = 0; zeile < mp3.playlist.length; zeile++) {
+                    const zahl = mp3.playlist[zeile].toString()
                     const text = ((zeile === mp3.play_index) ? "*" : " ")   // 1 Zeichen
                         + zeile.toString()                                  // 1 Zeichen 0..7
-                        + ((zeile === mp3.edit_index) ? "*" : " ")            // 1 Zeichen
+                        + ((zeile === mp3.edit_index) ? "*" : " ")          // 1 Zeichen
+                        + "     ".substr(0, 5 - zahl.length) + zahl         // 5 Zeichen = 8 Zeichen
 
-                    //if (zeile === q_playlist_index)
-                    //    onMp3DisplayEventHandler(zeile, 0, 1, "*")
+                    ondisplay_eventhandler(zeile, 0, 7, text)
 
-                    //onMp3DisplayEventHandler(zeile, 1, 1, zeile.toString())
-                    // text += (zeile === q_edit_index) ? "*" : " " // 1 Zeichen
+                    /*   if (mp3.playlist[zeile]) {
+                          let zahl = mp3.playlist[zeile].toString()
+                          //text += "     ".substr(0, 5 - zahl.length) + zahl // 5 Zeichen
+                          ondisplay_eventhandler(zeile, 0, 7, text + "     ".substr(0, 5 - zahl.length) + zahl)
+  
+                         
+                      } else {
+                          //text += "     " // 5 Zeichen
+                          ondisplay_eventhandler(zeile, 0, 7, text + "     ")
+                         
+  
+                      } */
 
-
-                    if (mp3.playlist[zeile]) {
-                        let zahl = mp3.playlist[zeile].toString()
-                        //text += "     ".substr(0, 5 - zahl.length) + zahl // 5 Zeichen
-                        ondisplay_eventhandler(zeile, 0, 7, text + "     ".substr(0, 5 - zahl.length) + zahl)
-
-                        //onMp3DisplayEventHandler(zeile, 3, 7, q_playlist2[zeile].toString())
-                    } else {
-                        //text += "     " // 5 Zeichen
-                        ondisplay_eventhandler(zeile, 0, 7, text + "     ")
-                        // onMp3DisplayEventHandler(zeile, 0, 1, zeile.toString())
-
-                    }
-                    /*
-                                    if (zeile == 0)
-                                        text += control.millis().toString()
-                     */
-                    //i2c.oled_write_text(zeile, 0, 15, text)
-                    //onMp3DisplayEventHandler(zeile, 0, 15, text)
-
-                    //i2c.oled_write_text(Index, 0, 1, Index, i2c.oled_align.right)
-                    //i2c.oled_write_text(Index, 3, 7, serial.getPlaylist()[Index], i2c.oled_align.right)
                 }
             }
         }
