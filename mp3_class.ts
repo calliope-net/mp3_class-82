@@ -67,7 +67,7 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
 9	End-Byte	0xEF	Paketende
                     */
                     // 4. Prüfen, ob das End-Byte (Index 8 im Rest = 10. Byte) 0xEF (239) ist
-                    if (rest_buffer.length == 9 && rest_buffer[8] == 0xEF) {
+                    if (rest_buffer.length == 9 && rest_buffer[8] == 0xEF && rest_buffer[0] == 0xFF && rest_buffer[1] == 0x06 ) { 
                         const response: mp3.e_response = rest_buffer[2]
                         const value = rest_buffer.getNumber(NumberFormat.UInt16BE, 4)
 
