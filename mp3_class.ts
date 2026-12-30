@@ -11,21 +11,9 @@ namespace serial // mp3_class.ts
         public volume: number = 20  // Lautstärke
         public play_status = 0      // 0 Stopped, 1 Playing, 2 Paused
         public repeat_mode: mp3.e_repeat = mp3.e_repeat.einmal // bei playMp3TrackFromFolder-Block gespeichert; einmal=0, wiederholen=1, folder=2, playlist=4
-        //public sdcard_ready = 0 // 0 nicht bereit 2 SD bereit (1 wäre USB Stick); Ergebnis von INIT; nur für mp3Status-Block
 
-
-        //public last_response_type: mp3.YX5300.ResponseType = 0 // != 0 -> Anzeige aktualisieren, wird danach auf 0 gesetzt
         public max_tracks_in_folder: number = mp3.YX5300.MAX_TRACKS_PER_FOLDER // max bei PLAY_NEXT_TRACK; bei TrackNotFound auf q_track gesetzt und bei playMp3TrackFromFolder auf 255
         private previous_track_completed_response: number = -1 // verhindert doppelte TrackCompleted Response vom MP3 Modul
-
-
-        // QUERY bedeutet - es kommt eine Response mit dem CommandCode
-        /*   private query_VOLUME = 0 //
-          private query_TOTAL_TRACK_COUNT = 0
-          private query_TRACK = 0
-          private query_FOLDER_TRACK_COUNT = 0
-          private query_FOLDER_COUNT = 0
-   */
 
         // Array für letzte 8 Response Code und Daten vom mp3 Modul
         public response_codes: mp3.e_response[] = []
@@ -35,6 +23,7 @@ namespace serial // mp3_class.ts
         public readonly playlist: number[] // readonly immer 8 Elemente
         public play_index: number = 0 // aktueller Titel in der Playlist
         public edit_index: number = 0 // aktuelle Eingabezeile in der Playlist (KeyPad)
+        public readonly displaylist: string[]
 
 
         constructor(rx: SerialPin, tx: SerialPin) {
@@ -44,6 +33,7 @@ namespace serial // mp3_class.ts
             basic.pause(100)
 
             this.playlist = [0, 0, 0, 0, 0, 0, 0, 0] // readonly immer 8 Elemente
+            this.displaylist = ["", "", "", "", "", "", "", ""]
 
             control.inBackground(() => this.read_serial_background())
 
@@ -76,29 +66,31 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                     if (rest_buffer.length == 9 && rest_buffer[8] == 0xEF) {
                         const response: mp3.e_response = rest_buffer[2]
                         const value = rest_buffer.getNumber(NumberFormat.UInt16BE, 4)
-                        //this.store_response(rest_buffer[2], rest_buffer.getNumber(NumberFormat.UInt16BE, 4))
-                        //if (mp3.mp3_onresponse_eventhandler)
-                        //    mp3.mp3_onresponse_eventhandler(rest_buffer[2])
 
                         // Hier das gültige Paket verarbeiten oder in deine Queue (Array) pushen!
 
-                        if (response === mp3.e_response.TrackFinished) { // && this.previous_track_completed_response !== value
+                        if (response === mp3.e_response.TrackFinished) {
                             // At end of playback we receive up to two TRACK_COMPLETED events.
                             // We use the 1st TRACK_COMPLETED event to notify playback as complete
                             // or to advance folder play. A following 2nd event with same playload is ignored
                             if (this.previous_track_completed_response !== value) {
-                                //if (mp3.mp3_onTrackCompletedEventHandler)
-                                //    mp3.mp3_onTrackCompletedEventHandler(this.folder, this.track) // Event auslösen wenn abonniert
                                 this.play_status = 0 // 0 Stopped, 1 Playing, 2 Pause
                                 this.store_response(response, this.folder * 1000 + this.track)
                                 if (this.repeat_mode === mp3.e_repeat.folder) {
-                                    this.track++                            // hier wird der Titel track+1 gestartet
+                                    this.track++            // hier wird der Titel track+1 gestartet
                                     this.play_track()
                                 }
                                 else if (this.playlist && this.repeat_mode === mp3.e_repeat.playlist && this.playlist.length > ++this.play_index) {
-                                    this.folder = Math.idiv(this.playlist[this.play_index], 1000)   // 0 xx___ Ordner bis 99
-                                    this.track = this.playlist[this.play_index] % 1000              // 1 __xxx Track bis 255
-                                    this.play_track()                       // hier wird der nächste Titel in der Playlist gestartet
+                                    while (this.play_index < this.playlist.length && this.playlist[this.play_index] < 1001) {
+                                        this.play_index++   // leere / ungültige Einträge <1001 überspringen
+                                    }
+                                    if (this.play_index < this.playlist.length) {
+                                        this.folder = Math.idiv(this.playlist[this.play_index], 1000)   // 0 xx___ Ordner bis 99
+                                        this.track = this.playlist[this.play_index] % 1000              // 1 __xxx Track bis 255
+                                        this.play_track()   // hier wird der nächste Titel in der Playlist gestartet
+                                    }
+                                    else
+                                        this.play_index = this.playlist.length - 1  // ans Ende setzen
                                 }
                                 this.previous_track_completed_response = value
                             }
@@ -214,23 +206,23 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             //basic.showNumber(command.length)
         }
 
-       /*  public status(e: mp3.e_status): number {
-            // Programm Status (nicht vom mp3 Modul)
-            switch (e) {
-                case mp3.e_status.folder:
-                    return this.folder
-                case mp3.e_status.track:
-                    return this.track
-                case mp3.e_status.volume:
-                    return this.volume
-                case mp3.e_status.play_status:
-                    return this.play_status
-                case mp3.e_status.repeat_mode:
-                    return this.repeat_mode
-                default:
-                    return 0
-            }
-        } */
+        /*  public status(e: mp3.e_status): number {
+             // Programm Status (nicht vom mp3 Modul)
+             switch (e) {
+                 case mp3.e_status.folder:
+                     return this.folder
+                 case mp3.e_status.track:
+                     return this.track
+                 case mp3.e_status.volume:
+                     return this.volume
+                 case mp3.e_status.play_status:
+                     return this.play_status
+                 case mp3.e_status.repeat_mode:
+                     return this.repeat_mode
+                 default:
+                     return 0
+             }
+         } */
 
 
 

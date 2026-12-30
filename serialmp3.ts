@@ -250,21 +250,10 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
                         + ((zeile === mp3.edit_index) ? "*" : " ")          // 1 Zeichen
                         + "     ".substr(0, 5 - zahl.length) + zahl         // 5 Zeichen = 8 Zeichen
 
-                    ondisplay_eventhandler(zeile, 0, 7, text)
-
-                    /*   if (mp3.playlist[zeile]) {
-                          let zahl = mp3.playlist[zeile].toString()
-                          //text += "     ".substr(0, 5 - zahl.length) + zahl // 5 Zeichen
-                          ondisplay_eventhandler(zeile, 0, 7, text + "     ".substr(0, 5 - zahl.length) + zahl)
-  
-                         
-                      } else {
-                          //text += "     " // 5 Zeichen
-                          ondisplay_eventhandler(zeile, 0, 7, text + "     ")
-                         
-  
-                      } */
-
+                    if (mp3.displaylist[zeile] !== text) {
+                        mp3.displaylist[zeile] = text
+                        ondisplay_eventhandler(zeile, 0, 7, text)
+                    }
                 }
             }
         }
