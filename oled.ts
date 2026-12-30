@@ -12,48 +12,59 @@ Datenblatt für alle Displays:
 https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1107V2.1.pdf
 
 */ {
-    export const enum e_oled_i2c { x3C = 0x3C, x3D = 0x3D }
+    export namespace oled {
+        export const enum e_i2c { x3C = 0x3C, x3D = 0x3D }
 
-    // Co Continuation bit(7); D/C# Data/Command Selection bit(6); following by six "0"s
-    // CONTROL ist immer das 1. Byte im Buffer
-    const x00_xCom = 0x00 // im selben Buffer folgen nur Command Bytes ohne CONTROL dazwischen
-    const x80_1Com = 0x80 // im selben Buffer nach jedem Command ein neues CONTROL [0x00 | 0x80 | 0x40]
-    const x40_Data = 0x40 // im selben Buffer folgen nur Display-Data Bytes ohne CONTROL dazwischen
-    // 6 Bytes zur Cursor Positionierung vor den Daten + 1 Byte 0x40 Display Data
-    const oled_offset = 7 // Platz am Anfang des Buffer bevor die cx Pixel kommen
+        /*  // Co Continuation bit(7); D/C# Data/Command Selection bit(6); following by six "0"s
+         // CONTROL ist immer das 1. Byte im Buffer
+         const x00_xCom = 0x00 // im selben Buffer folgen nur Command Bytes ohne CONTROL dazwischen
+         const x80_1Com = 0x80 // im selben Buffer nach jedem Command ein neues CONTROL [0x00 | 0x80 | 0x40]
+         const x40_Data = 0x40 // im selben Buffer folgen nur Display-Data Bytes ohne CONTROL dazwischen
+         // 6 Bytes zur Cursor Positionierung vor den Daten + 1 Byte 0x40 Display Data
+         const oled_offset = 7 // Platz am Anfang des Buffer bevor die cx Pixel kommen
+  */
+        // ========== group="OLED 16x8|16x16 (I²C 0x3C|0x3D)" color="#007FFF" subcategory="OLED Display"
 
-    // ========== group="OLED 16x8|16x16 (I²C 0x3C|0x3D)" color="#007FFF" subcategory="OLED Display"
+        //% group="OLED 16x8|16x16 (I²C 0x3C|0x3D)" color="#007FFF" subcategory="OLED Display"
+        //% block="OLED Display %pages || invert %invert drehen %flip %i2c" weight=9
+        //% invert.shadow="toggleOnOff"
+        //% flip.shadow="toggleOnOff"
+        //% inlineInputMode=inline
+        //% blockSetVariable=oled
+        export function oled_new(pages: pages, invert = false, flip = false, i2c = e_i2c.x3C) {
+            return new oled_class(pages, invert, flip, i2c)
+        }
 
-    //% group="OLED 16x8|16x16 (I²C 0x3C|0x3D)" color="#007FFF" subcategory="OLED Display"
-    //% block="OLED Display %pages || invert %invert drehen %flip %i2c" weight=9
-    //% invert.shadow="toggleOnOff"
-    //% flip.shadow="toggleOnOff"
-    //% inlineInputMode=inline
-    //% blockSetVariable=oled
-    export function oled_new(pages: oled_pages, invert = false, flip = false, i2c = e_oled_i2c.x3C) {
-        return new oled_class(pages, invert, flip, i2c)
     }
-
-
 
     // ========== oled_class
 
     export class oled_class {
-        private i2c: e_oled_i2c
+        private i2c: oled.e_i2c
         private i2c_connected: boolean = undefined
         private rows: number
         private readonly line_buffer: Buffer = null // 135 Byte im constructor
+        private log_array: string[] = null
+
+        // Co Continuation bit(7); D/C# Data/Command Selection bit(6); following by six "0"s
+        // CONTROL ist immer das 1. Byte im Buffer
+        private readonly x00_xCom = 0x00 // im selben Buffer folgen nur Command Bytes ohne CONTROL dazwischen
+        private readonly x80_1Com = 0x80 // im selben Buffer nach jedem Command ein neues CONTROL [0x00 | 0x80 | 0x40]
+        private readonly x40_Data = 0x40 // im selben Buffer folgen nur Display-Data Bytes ohne CONTROL dazwischen
+        // 6 Bytes zur Cursor Positionierung vor den Daten + 1 Byte 0x40 Display Data
+        private readonly oled_offset = 7 // Platz am Anfang des Buffer bevor die cx Pixel kommen
 
 
-        constructor(pages: oled_pages, invert = false, flip = false, i2c = e_oled_i2c.x3C) {
+        constructor(pages: oled.pages, invert = false, flip = false, i2c = oled.e_i2c.x3C) {
             this.i2c = i2c
             this.rows = pages
-            this.line_buffer = Buffer.create(oled_offset + 16 * 8) // 135 Byte
+            this.line_buffer = Buffer.create(this.oled_offset + 16 * 8) // 135 Byte
+            this.log_array = []
 
             // Display initialisieren
             let buffer: Buffer
             buffer = Buffer.create(7) // muss Anzahl der folgenden Bytes entsprechen
-            buffer[0] = x00_xCom // CONTROL Byte 0x00: folgende Bytes (im selben Buffer) sind alle command und kein CONTROL
+            buffer[0] = this.x00_xCom // CONTROL Byte 0x00: folgende Bytes (im selben Buffer) sind alle command und kein CONTROL
 
             buffer[1] = 0x8D  // Set Charge Pump (nur für Yellow&Blue SSD1315 erforderlich)
             buffer[2] = 0x14  //     Charge Pump (0x10 Disable; 0x14 7,5V; 0x94 8,5V; 0x95 9,0V)
@@ -67,7 +78,7 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
             this.i2c_connected = pins.i2cWriteBuffer(i2c, buffer) === 0
             basic.pause(100) // 100ms Delay Recommended
 
-            this.oled_clear()
+            this.clear()
         } // constructor
 
 
@@ -79,12 +90,12 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
         //% from_page.min=0 from_page.max=15 from_page.defl=0
         //% to_page.min=0 to_page.max=15 to_page.defl=15
         //% expandableArgumentMode="toggle"
-        public oled_clear(from_page = 0, to_page = 15) {
+        public clear(from_page = 0, to_page = 15) {
             if (this.i2c_connected) {
                 from_page = Math.constrain(from_page, 0, this.rows - 1)
                 to_page = Math.constrain(to_page, from_page, this.rows - 1)
                 for (let page = from_page; page <= to_page; page++) {
-                    this.oled_write_text(page, 0, 15, "                ")   // löscht eine Zeile
+                    this.write_text(page, 0, 15, "                ")   // löscht eine Zeile
                 }
             }
         }
@@ -96,10 +107,10 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
         //% group="Text" color="#007FFF" subcategory="OLED Display"
         //% block="Text %oled Zeile %row von %col bis %end %value || %align" weight=7
         //% row.min=0 row.max=15 col.min=0 col.max=15 end.min=0 end.max=15 end.defl=15
-        //% value.shadow=oled_text
+        //% value.shadow=serial_oled_text
         //% align.defl=0
         //% inlineInputMode=inline
-        public oled_write_text(row: number, col: number, end: number, value: any, align?: oled_align) {
+        public write_text(row: number, col: number, end: number, value: any, align?: oled.align) {
             if (this.i2c_connected) {
                 const max_cols = 16
 
@@ -112,20 +123,20 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
                     if (text.length > len)
                         text = text.substr(0, len)
                     //let pad = len - text.length
-                    let leftPad = (align == oled_align.right) ? len - text.length : 0
+                    let leftPad = (align == oled.align.right) ? len - text.length : 0
 
                     //this.line_buffer.fill(0)
                     // der Anfang vom Buffer 0..6 wird initialisiert und ändert sich nicht mehr; Daten ab Offset 7..135
                     // Cursor Positionierung an den Anfang jeder Page
-                    this.line_buffer[0] = x80_1Com // CONTROL+1Command
+                    this.line_buffer[0] = this.x80_1Com // CONTROL+1Command
                     this.line_buffer[1] = 0xB0 | row & 0x0F // page number 0-7 B0-B7 - beim 128x128 Display 0x0F
-                    this.line_buffer[2] = x80_1Com // CONTROL+1Command
+                    this.line_buffer[2] = this.x80_1Com // CONTROL+1Command
                     this.line_buffer[3] = (col * 8) & 0x0F  // lower start column address 0x00-0x0F 4 Bit
-                    this.line_buffer[4] = x80_1Com // CONTROL+1Command
+                    this.line_buffer[4] = this.x80_1Com // CONTROL+1Command
                     this.line_buffer[5] = 0x10 | (col * 8) >> 4 // upper start column address 0x10-0x17 3 Bit
 
                     // nach 0x40 folgen die Daten
-                    this.line_buffer[6] = x40_Data // CONTROL Byte 0x40: Display Data
+                    this.line_buffer[6] = this.x40_Data // CONTROL Byte 0x40: Display Data
 
                     // Alle 'len' Zeichenpositionen direkt füllen (ohne String-Padding und ohne Buffer.fromUTF8!)
                     for (let i = 0; i < len; i++) {
@@ -133,24 +144,36 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
                         if (i >= leftPad && i < leftPad + text.length) {
                             ch = text.charCodeAt(i - leftPad)
                         }
-                        let glyph = this.oled_get5x8char(ch) // 5 Zeichen String
-                        let base = oled_offset + i * 8
+                        let glyph = this.get5x8char(ch) // 5 Zeichen String
+                        let base = this.oled_offset + i * 8
                         for (let b = 0; b < 8; b++) {
                             // Auf dem Calliope liefert charCodeAt(b) direkt das exakte 8-Bit-Byte (0..255)!
                             this.line_buffer[base + b] = (b < glyph.length) ? glyph.charCodeAt(b) : 0
                         }
                     }
                     // Nur die tatsächlich benötigte Länge (cOffset + len * 8) per I2C senden!
-                    this.i2c_connected = pins.i2cWriteBuffer(this.i2c, this.line_buffer.slice(0, oled_offset + len * 8)) === 0
+                    this.i2c_connected = pins.i2cWriteBuffer(this.i2c, this.line_buffer.slice(0, this.oled_offset + len * 8)) === 0
 
                     basic.pause(10)
                 }
             }
         }
 
+        //% group="Text" color="#007FFF" subcategory="OLED Display"
+        //% block="Log %oled Text %value" weight=6
+        //% value.shadow=serial_oled_text
+        public log_text(value: any) {
+            if (this.log_array.length >= this.rows)
+                this.log_array.shift() // [0] entfernen
+            this.log_array.push(convertToText(value))
+            for (let i = 0; i < this.log_array.length; i++)
+                this.write_text(i, 0, 15, this.log_array[i])
+        }
+
+
         // ========== private
 
-        private oled_get5x8char(char_code: number): string { // return 5 Byte String
+        private get5x8char(char_code: number): string { // return 5 Byte String
             if (advanced.between(char_code, 0x20, 0x7F)) {
                 switch (char_code & 0xF0) { // 16 string-Elemente je 8 Byte = 128
                     case 0x20:
@@ -186,24 +209,25 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
         }
     }
 
-    export const enum oled_pages {
-        //% block="128x64"
-        y64 = 8,
-        //% block="128x128"
-        y128 = 16
+    export namespace oled {
+
+        export const enum pages {
+            //% block="128x64"
+            y64 = 8,
+            //% block="128x128"
+            y128 = 16
+        }
+
+        export const enum align {
+            //% block="linksbündig"
+            left,
+            //% block="rechtsbündig"
+            right
+        }
+
+        //% blockId=serial_oled_text
+        //% group="Text" color="#007FFF" subcategory="OLED Display" blockHidden=true
+        //% block="%s"
+        export function serial_oled_text(s: string): string { return s }
     }
-
-    export const enum oled_align {
-        //% block="linksbündig"
-        left,
-        //% block="rechtsbündig"
-        right
-    }
-
-
-    //% blockId=oled_text
-    //% group="Text" color="#007FFF" subcategory="OLED Display" blockHidden=true
-    //% block="%s"
-    export function oled_text(s: string): string { return s }
-
 }

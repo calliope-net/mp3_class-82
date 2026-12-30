@@ -271,14 +271,14 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             ondisplay_eventhandler = cb
         }
 
-        //% group="Playlist" subcategory="MP3 Player" color=#000080
-        //% block="Playlist[]" weight=2
-        export function get_playlist() {
+        // group="Playlist" subcategory="MP3 Player" color=#000080
+        // block="Playlist[]" weight=2
+        /* export function get_playlist() {
             if (mp3)
                 return mp3.playlist
             else
                 return []
-        }
+        } */
 
 
 
