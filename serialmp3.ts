@@ -23,10 +23,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
     export namespace mp3 {
 
         let mp3: mp3_class = null
-
-        //export let mp3_onresponse_eventhandler: (response: YX5300.ResponseType) => void
-        //export let mp3_onTrackStartedEventHandler: (ordner: number, titel: number) => void
-        //export let mp3_onTrackCompletedEventHandler: (ordner: number, titel: number) => void
+      
         export let ondisplay_eventhandler: (zeile: number, von: number, bis: number, text: string) => void
 
 
@@ -230,13 +227,6 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
 
 
 
-
-        /* function sendCommand(command: Buffer): void {
-            serial.writeBuffer(command)
-            basic.pause(YX5300.REQUIRED_PAUSE_BETWEEN_COMMANDS_MILLIS) // control.waitMicros(1000 * YX5300.REQUIRED_PAUSE_BETWEEN_COMMANDS_MILLIS)
-        } */
-
-
         // ========== group="Playlist" subcategory="MP3 Player" color=#000080
 
         //% group="Playlist" subcategory="MP3 Player" color=#000080
@@ -291,16 +281,12 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             }
         }
 
-
-
         //% group="Playlist" subcategory="MP3 Player" color=#000080
         //% block="Display" weight=4
         //% draggableParameters=reporter
         export function ondisplay_event(cb: (zeile: number, von: number, bis: number, text: string) => void) {
             ondisplay_eventhandler = cb
         }
-
-
 
         //% group="Playlist" subcategory="MP3 Player" color=#000080
         //% block="Playlist[]" weight=2
@@ -329,9 +315,6 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
 
 
         // ========== ENUMs
-
-
-
 
         export const enum e_response {
             // --- keine Response, beim Starten (Taste oder TrackFinished)  ---
@@ -368,17 +351,9 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         }
 
 
-
-
-
         // ==========  YX5300 asynchronous serial port control commands
 
         export namespace YX5300 {
-            //export interface Response {
-            //    type: ResponseType
-            //    payload?: number
-            //}
-
             export const REQUIRED_PAUSE_BETWEEN_COMMANDS_MILLIS = 300
             export const MAX_TRACKS_PER_FOLDER = 255
 
@@ -457,7 +432,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             }
 
             //export function next(): Buffer {
-            //    return composeSerialCommand(CommandCode.PLAY_NEXT_TRACK, 0x00, 0x00)
+            //    return composeSerialCommand(CommandCode.PLAY_NEXT_TRACK, 0x00, 0x00) // in der FAT Index Reihenfolge
             //}
 
             //export function previous(): Buffer {
