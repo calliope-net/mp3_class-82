@@ -56,9 +56,9 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             track,
             //% block="Lautstärke"
             volume,
-            //% block="Abspielstatus (=1 Playing)"
+            //% block="Abspielstatus (1=Playing)"
             play_status,            // 0 Stopped, 1 Playing, 2 Paused
-            //% block="Wiederholen"
+            //% block="Wiederholen (4=Playlist)"
             repeat_mode,            // 0 einmal, 1 wiederholen, 2 folder, 4 playlist
         }
 

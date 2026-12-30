@@ -14,6 +14,7 @@ let oled: serial.oled_class = null
 oled = serial.oled_new(serial.oled_pages.y64, false, true)
 oled.oled_write_text(7, 0, 15, serial.oled_text("mp3_class-82"), serial.oled_align.right)
 serial.mp3.connect(SerialPin.C16, SerialPin.C17)
+serial.mp3.set_volume(20)
 serial.mp3.set_playlist(0, 1, 11)
 serial.mp3.set_playlist(4, 4, 1)
 serial.mp3.set_playlist(2, 6, 4)
