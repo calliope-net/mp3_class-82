@@ -1,4 +1,4 @@
-namespace serial { // serialmp3.ts
+namespace serial  // serialmp3.ts
     /*
 Hier sind die wichtigsten Quellen zum Nachschlagen der Hex-Befehle und Rückgabewerte:
 • Offizielles Chip-Datenblatt (PDF): Das originale YX5300-24SS Datasheet V1.0 (GitHub) beschreibt den Chip selbst inklusive Pinout und des kompletten seriellen Protokolls.
@@ -19,8 +19,8 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
 • Befehlsformat (10 Bytes): 7E FF 06 [CMD] [FEEDBACK] [DAT1] [DAT2] [CS_H] [CS_L] EF (wobei die 2-Byte-Checksumme CS_H/CS_L bei vielen Modulen optional ist, weshalb oft auch 8-Byte-Pakete ohne Checksumme akzeptiert werden).
 • Dateisystem: FAT16 oder FAT32 (Micro-SD bis 32 GB), Ordner zweistellig (01 bis 99), Dateien dreistellig beginnend (001...mp3 bis 255...mp3). [1] (https://wolles-elektronikkiste.de/en/mp3-player-yx5300), [2] (https://geekmatic.in.ua/pdf/Catalex_MP3_board.pdf), [3] (https://envistiamall.com/es/blogs/learn/yx5300-uart-ttl-serial-control-mp3-music-player-module-user-guide), [4] (https://forum.arduino.cc/t/serial-mp3-player-yx5300/1019813)
 
-    */
-
+    */ {
+    export namespace mp3 {
     // ========== group="Serial MP3 Player YX6300" subcategory="MP3 Player" color=#000080
 
     let mp3: mp3_class = null
@@ -62,6 +62,15 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             mp3.send_command(YX5300.setVolume(volume))
         }
     }
+
+
+    //% group="Serial MP3 Player YX6300" subcategory="MP3 Player" color=#000080
+    //% block="response_codes" weight=5
+    export function mp3_response_codes() {
+        return mp3.response_codes
+    }
+
+
 
     export const enum e_mp3_status {
         Ordner,
@@ -410,7 +419,35 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
 
 
 
+    export const enum e_mp3_response {
+        // --- Automatische Ereignisse (unaufgefordert) ---
+        //% block="SD-Karte eingesteckt (0x3A)"
+        CardInserted = 0x3A,
+        //% block="SD-Karte entfernt (0x3B)"
+        CardRemoved = 0x3B,
+        //% block="Titel beendet (0x3D)"
+        TrackFinished = 0x3D,
+        //% block="Player bereit / Reset (0x3F)"
+        ModuleReady = 0x3F,
+        //% block="Fehler (0x40)"
+        Error = 0x40,
 
+        // --- Antworten auf Abfragen (Query) ---
+        //% block="Status (0x42)"
+        Status = 0x42,
+        //% block="Lautstärke (0x43)"
+        Volume = 0x43,
+        //% block="Equalizer (0x44)"
+        Equalizer = 0x44,
+        //% block="Anzahl Titel auf SD (0x48)"
+        TotalTracks = 0x48,
+        //% block="Aktueller Titel (0x4C)"
+        CurrentTrack = 0x4C,
+        //% block="Anzahl Titel im Ordner (0x4E)"
+        FolderTracks = 0x4E,
+        //% block="Anzahl Ordner (0x4F)"
+        TotalFolders = 0x4F
+    }
 
 
 
@@ -641,5 +678,5 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
 9	End-Byte	0xEF	Paketende
         */
     }
-
+    }
 } // serialmp3.ts
