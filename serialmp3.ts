@@ -25,11 +25,11 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
 
         let mp3: mp3_class = null
 
-        export let mp3_onresponse_eventhandler: (response: YX5300.ResponseType) => void
+        //export let mp3_onresponse_eventhandler: (response: YX5300.ResponseType) => void
 
-        export let mp3_onTrackStartedEventHandler: (ordner: number, titel: number) => void
-        export let mp3_onTrackCompletedEventHandler: (ordner: number, titel: number) => void
-        export let mp3_onDisplayEventHandler: (zeile: number, von: number, bis: number, text: string) => void
+        //export let mp3_onTrackStartedEventHandler: (ordner: number, titel: number) => void
+        //export let mp3_onTrackCompletedEventHandler: (ordner: number, titel: number) => void
+        export let ondisplay_eventhandler: (zeile: number, von: number, bis: number, text: string) => void
 
 
         //% group="Serial MP3 Player YX6300" subcategory="MP3 Player" color=#000080
@@ -299,41 +299,41 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         }
 
 
-
+/* 
 
         // ========== group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
 
-        //% group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
-        //% block="wenn Response" weight=7
-        //% draggableParameters=reporter
+        // group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
+        // block="wenn Response" weight=7
+        // draggableParameters=reporter
         export function mp3_onresponse_event(cb: (response: YX5300.ResponseType) => void) {
             mp3_onresponse_eventhandler = cb
         }
 
 
-        //% group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
-        //% block="wenn MP3 Titel beginnt" weight=6
-        //% draggableParameters=reporter
+        // group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
+        // block="wenn MP3 Titel beginnt" weight=6
+        // draggableParameters=reporter
         export function mp3_onTrackStartedEvent(cb: (ordner: number, titel: number) => void) {
             mp3_onTrackStartedEventHandler = cb
         }
 
 
 
-        //% group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
-        //% block="wenn MP3 Titel endet" weight=5
-        //% draggableParameters=reporter
+        // group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
+        // block="wenn MP3 Titel endet" weight=5
+        // draggableParameters=reporter
         export function mp3_onTrackCompletedEvent(cb: (ordner: number, titel: number) => void) {
             mp3_onTrackCompletedEventHandler = cb
         }
 
-
+ */
 
         //% group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
         //% block="Display" weight=4
         //% draggableParameters=reporter
-        export function mp3_onDisplayEvent(cb: (zeile: number, von: number, bis: number, text: string) => void) {
-            mp3_onDisplayEventHandler = cb
+        export function ondisplay_event(cb: (zeile: number, von: number, bis: number, text: string) => void) {
+            ondisplay_eventhandler = cb
         }
 
 
@@ -341,7 +341,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         //% group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
         //% block="Display Playlist" weight=3
         export function display_playlist() {
-            if (mp3 && mp3_onDisplayEventHandler) {
+            if (mp3 && ondisplay_eventhandler) {
                 //onMp3DisplayEventHandler(0, 9, 15, control.millis().toString())
                 //basic.showNumber(q_playlist2.length)
                 for (let zeile = 0; zeile < mp3.playlist.length; zeile++) {
@@ -359,12 +359,12 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
                     if (mp3.playlist[zeile]) {
                         let zahl = mp3.playlist[zeile].toString()
                         //text += "     ".substr(0, 5 - zahl.length) + zahl // 5 Zeichen
-                        mp3_onDisplayEventHandler(zeile, 0, 7, text + "     ".substr(0, 5 - zahl.length) + zahl)
+                        ondisplay_eventhandler(zeile, 0, 7, text + "     ".substr(0, 5 - zahl.length) + zahl)
 
                         //onMp3DisplayEventHandler(zeile, 3, 7, q_playlist2[zeile].toString())
                     } else {
                         //text += "     " // 5 Zeichen
-                        mp3_onDisplayEventHandler(zeile, 0, 7, text + "     ")
+                        ondisplay_eventhandler(zeile, 0, 7, text + "     ")
                         // onMp3DisplayEventHandler(zeile, 0, 1, zeile.toString())
 
                     }
@@ -382,16 +382,16 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         }
 
 
-        //% group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
-        //% block="Display aktualisieren" weight=2
-        export function display_changed() {
+        // group="MP3 Ereignisse" subcategory="MP3 Player" color=#000080
+        // block="Display aktualisieren" weight=2
+ /*        export function display_changed() {
             if (mp3 && mp3.last_response_type > 0) {
                 mp3.last_response_type = 0
                 return true
             } else
                 return false
         }
-
+ */
 
 
 
