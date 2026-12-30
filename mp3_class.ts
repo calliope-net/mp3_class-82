@@ -29,7 +29,7 @@ namespace serial { // mp3_class.ts
         private query_FOLDER_TRACK_COUNT = 0
         private query_FOLDER_COUNT = 0
 
-        public response_codes: mp3.e_mp3_response[] = []
+        public response_codes: mp3.e_response[] = []
         private response_values: number[] = []
 
         constructor(rx: SerialPin, tx: SerialPin) {
@@ -169,7 +169,7 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
 
 
         // 1. Im Hintergrund-Thread (serial.read): Code & Daten ablegen
-        private store_response(cmd: mp3.e_mp3_response, value: number): void {
+        private store_response(cmd: mp3.e_response, value: number): void {
             const idx = this.response_codes.indexOf(cmd)
             if (idx >= 0) {
                 // Vorhandenen Code mit dem neuesten Wert überschreiben
@@ -187,7 +187,7 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
 
         // 2. Im Haupt-Thread (bei Bedarf abholen & löschen):
         // Gibt den 16-Bit-Datenwert zurück, oder -1 wenn nichts vorliegt
-        public pop_response(cmd: mp3.e_mp3_response): number {
+        public pop_response(cmd: mp3.e_response): number {
             const idx = this.response_codes.indexOf(cmd)
             if (idx < 0) return -1
             const val = this.response_values[idx]
@@ -196,7 +196,7 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             return val
         }
 
-        public has_response(cmd: mp3.e_mp3_response): boolean {
+        public has_response(cmd: mp3.e_response): boolean {
             return this.response_codes.indexOf(cmd) >= 0
         }
 

@@ -44,7 +44,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             //mp3.send_command(YX5300.selectDeviceTfCard())
             //basic.pause(200) // control.waitMicros(500 * 1000) // 0,5s
 
-            mp3_run_command(e_mp3_command.RESET)    // Block
+            run_command(e_command.RESET)    // Block
 
             mp3.send_command(YX5300.unmute())
             set_volume(30)                      // Block
@@ -186,7 +186,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
     //% block="spiele Ordner %ordner Titel %titel || %repeat" weight=48
     //% ordner.min=1 ordner.max=99 ordner.defl=1 titel.min=1 titel.max=255 titel.defl=1
     //% e_mp3_repeat.defl=eMp3Repeat.einmal
-    export function mp3_play_track(ordner: number, titel: number, repeat = e_repeat.einmal): void {
+    export function play(ordner: number, titel: number, repeat = e_repeat.einmal): void {
         if (mp3) {
             if (repeat === e_repeat.playlist) {
                 mp3.play_index = 0                                          // Playlist von vorn beginnen
@@ -209,10 +209,10 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
 
     //% group="MP3 Kommandos" subcategory="MP3 Player" color=#000080
     //% block="MP3 %command" weight=45
-    export function mp3_run_command(command: e_mp3_command): void {
+    export function run_command(command: e_command): void {
         if (mp3)
             switch (command) {
-                case e_mp3_command.PLAY_NEXT_TRACK:
+                case e_command.PLAY_NEXT_TRACK:
                     if (mp3.track < mp3.max_tracks_in_folder) {
                         mp3.track += 1
                         //if (q_deviceState.playMode === ePlayMode.Track)
@@ -220,40 +220,40 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
                         mp3.play_track() //   playTrackOnDevice()//q_deviceState
                     }
                     break
-                case e_mp3_command.PLAY_PREVIOUS_TRACK:
+                case e_command.PLAY_PREVIOUS_TRACK:
                     if (mp3.track > 1)
                         mp3.track -= 1
                     //if (q_deviceState.playMode === ePlayMode.Track)
                     //    q_deviceState.repeat = eMp3Repeat.einmal
                     mp3.play_track() // playTrackOnDevice() //q_deviceState
                     break
-                case e_mp3_command.INCREASE_VOLUME:
+                case e_command.INCREASE_VOLUME:
                     set_volume(mp3.volume + 1)
                     break
-                case e_mp3_command.DECREASE_VOLUME:
+                case e_command.DECREASE_VOLUME:
                     set_volume(mp3.volume - 1)
                     break
-                case e_mp3_command.PAUSE:
+                case e_command.PAUSE:
                     mp3.send_command(YX5300.pause())
                     break
-                case e_mp3_command.RESUME:
+                case e_command.RESUME:
                     mp3.send_command(YX5300.resume())
                     break
-                case e_mp3_command.STOP:
+                case e_command.STOP:
                     mp3.play_status = 0 // 0 Stopped, 1 Playing, 2 Paused
                     mp3.send_command(YX5300.stop())
                     break
-                case e_mp3_command.MUTE:
+                case e_command.MUTE:
                     mp3.send_command(YX5300.mute())
                     break
-                case e_mp3_command.UNMUTE:
+                case e_command.UNMUTE:
                     mp3.send_command(YX5300.unmute())
                     break
 
-                case e_mp3_command.RANDOM:
+                case e_command.RANDOM:
                     mp3.send_command(YX5300.playRandom()) // ergänzt
                     break
-                case e_mp3_command.RESET:
+                case e_command.RESET:
                     mp3.send_command(YX5300.reset()) // ergänzt
                     basic.pause(800)
                     mp3.send_command(YX5300.selectDeviceTfCard())
@@ -281,7 +281,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
 
     //% group="MP3 Kommandos" subcategory="MP3 Player" color=#000080
     //% block="Playlist[]" weight=2
-    export function mpe_get_playlist() {
+    export function get_playlist() {
         if (mp3)
             return mp3.playlist
         else
@@ -388,7 +388,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
 
     // ========== ENUMs
 
-    export const enum e_mp3_command {
+    export const enum e_command {
         //% block="spiele nächsten Titel"
         PLAY_NEXT_TRACK,
         //% block="spiele vorherigen Titel"
@@ -419,7 +419,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
 
 
 
-    export const enum e_mp3_response {
+    export const enum e_response {
         // --- Automatische Ereignisse (unaufgefordert) ---
         //% block="SD-Karte eingesteckt (0x3A)"
         CardInserted = 0x3A,

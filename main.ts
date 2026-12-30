@@ -11,6 +11,7 @@ serial.mp3.mp3_onresponse_event(function (response) {
 })
 input.onButtonEvent(Button.A, input.buttonEventClick(), function () {
     basic.clearScreen()
+    serial.mp3.play(2, 3, serial.mp3.e_repeat.folder)
 })
 serial.mp3.mp3_onTrackCompletedEvent(function (ordner, titel) {
     serial.plot25LED(0, ordner)
@@ -18,6 +19,7 @@ serial.mp3.mp3_onTrackCompletedEvent(function (ordner, titel) {
 })
 input.onButtonEvent(Button.B, input.buttonEventClick(), function () {
     basic.clearScreen()
+    serial.mp3.play(1, 1, serial.mp3.e_repeat.playlist)
 })
 serial.mp3.mp3_onTrackStartedEvent(function (ordner, titel) {
     serial.plot25LED(3, ordner)
