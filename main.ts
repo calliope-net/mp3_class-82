@@ -3,11 +3,11 @@ serial.mp3.ondisplay_event(function (zeile, von, bis, text) {
 })
 input.onButtonEvent(Button.A, input.buttonEventClick(), function () {
     basic.clearScreen()
-    serial.mp3.play(2, 3, serial.mp3.e_repeat.folder)
+    serial.mp3.play(9, 30, serial.mp3.e_repeat.folder)
 })
 input.onButtonEvent(Button.B, input.buttonEventClick(), function () {
     basic.clearScreen()
-    serial.mp3.play(1, 1, serial.mp3.e_repeat.playlist)
+    serial.mp3.play(1, 11, serial.mp3.e_repeat.folder)
 })
 let r = 0
 let oled: serial.oled_class = null
@@ -22,14 +22,14 @@ basic.showNumber(1)
 basic.forever(function () {
     if (serial.mp3.has_response(serial.mp3.e_response.PLAY_TRACK)) {
         r = serial.mp3.pop_response(serial.mp3.e_response.PLAY_TRACK)
-        serial.plot25LED(3, Math.idiv(r, 1000))
-        serial.plot25LED(4, r % 1000)
+        serial.advanced.plot25LED(3, Math.idiv(r, 1000))
+        serial.advanced.plot25LED(4, r % 1000)
         basic.setLedColor(0x0000ff)
         serial.mp3.display_playlist()
     } else if (serial.mp3.has_response(serial.mp3.e_response.TrackFinished)) {
         r = serial.mp3.pop_response(serial.mp3.e_response.TrackFinished)
-        serial.plot25LED(0, Math.idiv(r, 1000))
-        serial.plot25LED(1, r % 1000)
+        serial.advanced.plot25LED(0, Math.idiv(r, 1000))
+        serial.advanced.plot25LED(1, r % 1000)
         basic.setLedColor(0xff0000)
         serial.mp3.display_playlist()
     } else {

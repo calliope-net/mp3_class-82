@@ -104,18 +104,24 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         export function play(ordner: number, titel: number, repeat = e_repeat.einmal): void {
             if (mp3) {
                 if (repeat === e_repeat.playlist) {
-                    mp3.play_index = 0                                          // Playlist von vorn beginnen
+                    if (mp3.playlist_empty())   // nur wenn leer, die Parameter rein schreiben
+                        mp3.playlist[0] = ordner * 1000 + titel
+                    // sonst werden die Parameter ordner, titel ignoriert
                     mp3.folder = Math.idiv(mp3.playlist[mp3.play_index], 1000)  // 0 xx___ Ordner bis 99
                     mp3.track = mp3.playlist[mp3.play_index] % 1000             // 1 __xxx Track bis 255
                 } else {
                     mp3.folder = ordner
                     mp3.track = titel // Math.min(Math.max(titel, 1), YX5300.MAX_TRACKS_PER_FOLDER)
+                    if (repeat === e_repeat.folder)
+                        mp3.playlist_clear() // gespielte Titel werden angehängt (in mp3.play_track())
+                    else // e_repeat.einmal e_repeat.wiederholen
+                        mp3.playlist[0] = ordner * 1000 + titel // den einen Titel an [0] eintragen
                 }
-                //q_playMode = (titel == 0) ? ePlayMode.Folder : ePlayMode.Track // ePlayMode.Track
-                mp3.repeat_mode = repeat  //q_repeat = repeat & 0x01
+                mp3.play_index = 0                                          // Playlist von vorn beginnen
+                mp3.repeat_mode = repeat // Parameter
                 mp3.max_tracks_in_folder = YX5300.MAX_TRACKS_PER_FOLDER
-                //basic.showNumber(titel)
-                mp3.play_track()
+
+                mp3.play_track() // nur bei e_repeat.folder werden alle Titel angehängt
             }
         }
 

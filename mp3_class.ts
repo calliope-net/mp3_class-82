@@ -40,6 +40,10 @@ namespace serial // mp3_class.ts
             // im constructor keine Blöcke mit mp3. aufrufen!
         }
 
+
+
+        // ========== serial.readBuffer // control.inBackground
+
         private read_serial_background() {
             while (true) {
                 // 1. Blockierend auf genau 1 Byte warten (verhindert auch gleich den CPU-Absturz!)
@@ -109,9 +113,6 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                             // alle anderen mp3.e_response: unaufgefordert und Antworten auf Abfragen (Query)
                             this.store_response(response, value)
                         }
-
-
-
                         /* this.handle_response(
                             rest_buffer[2], // Response-Code; Das eigentliche Command-Byte (z. B. 0x3D = Track beendet)
                             rest_buffer[4], // High-Byte
@@ -187,44 +188,29 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
         public play_track(): void {
             this.previous_track_completed_response = -1
             if (this.folder > 0 && this.folder <= 99 && this.track > 0 && this.track <= 255) {
-                //basic.showNumber(this.track + 1)
+
                 this.send_command(mp3.YX5300.playTrackFromFolder(this.track, this.folder)) // Start 1 Titel abspielen
                 if (this.repeat_mode === mp3.e_repeat.wiederholen)
                     this.send_command(mp3.YX5300.enableRepeatModeForCurrentTrack()) // RepeatMode aktivieren (den selben Titel wiederholen)
-                //if (mp3.mp3_onTrackStartedEventHandler)
-                //    mp3.mp3_onTrackStartedEventHandler(this.folder, this.track) // Event auslösen wenn abonniert
+                else if (this.repeat_mode === mp3.e_repeat.folder) 
+                    this.playlist_append(this.folder * 1000 + this.track)
+
                 this.play_status = 1 // 0 Stopped, 1 Playing, 2 Paused
                 this.store_response(mp3.e_response.PLAY_TRACK, this.folder * 1000 + this.track)
 
-                //q_deviceState.lastTrackEventValue = q_deviceState.track
             }
         }
+
+
+        // ========== serial.writeBuffer
 
         public send_command(command: Buffer): void {
             serial.writeBuffer(command)
             basic.pause(mp3.YX5300.REQUIRED_PAUSE_BETWEEN_COMMANDS_MILLIS)
-            //basic.showNumber(command.length)
         }
 
-        /*  public status(e: mp3.e_status): number {
-             // Programm Status (nicht vom mp3 Modul)
-             switch (e) {
-                 case mp3.e_status.folder:
-                     return this.folder
-                 case mp3.e_status.track:
-                     return this.track
-                 case mp3.e_status.volume:
-                     return this.volume
-                 case mp3.e_status.play_status:
-                     return this.play_status
-                 case mp3.e_status.repeat_mode:
-                     return this.repeat_mode
-                 default:
-                     return 0
-             }
-         } */
 
-
+        // ========== this.response_codes
 
         // 1. Im Hintergrund-Thread (serial.read): Code & Daten ablegen
         private store_response(cmd: mp3.e_response, value: number): void {
@@ -258,6 +244,33 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             return this.response_codes.indexOf(cmd) >= 0
         }
 
+        // ========== Playlist
+
+        public playlist_clear() {
+            for (let i = 0; i < this.playlist.length; i++)
+                this.playlist[i] = 0
+        }
+
+        public playlist_empty(): boolean {
+            for (let i = 0; i < this.playlist.length; i++)
+                if (this.playlist[i])
+                    return false
+            //this.play_index = 0
+            return true
+        }
+
+        private playlist_append(value: number): void {
+            for (let i = 0; i < this.playlist.length; i++)
+                if (!this.playlist[i]) {
+                    this.play_index = i
+                    this.playlist[i] = value
+                    return
+                }
+            for (let i = 0; i < this.playlist.length - 1; i++)
+                this.playlist[i] = this.playlist[i + 1]
+            this.play_index = this.playlist.length - 1
+            this.playlist[this.play_index] = value
+        }
 
     } // export class mp3_class
 

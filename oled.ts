@@ -106,7 +106,7 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
                 if (end > max_cols - 1)
                     end = max_cols - 1  // max. Zeilenlänge 16
                 let len = end - col + 1
-                if (between(row, 0, this.rows - 1) && between(col, 0, max_cols - 1) && between(len, 0, max_cols)) {
+                if (advanced.between(row, 0, this.rows - 1) && advanced.between(col, 0, max_cols - 1) && advanced.between(len, 0, max_cols)) {
 
                     let text = convertToText(value) //.substr(0, 16)
                     if (text.length > len)
@@ -151,7 +151,7 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
         // ========== private
 
         private oled_get5x8char(char_code: number): string { // return 5 Byte String
-            if (between(char_code, 0x20, 0x7F)) {
+            if (advanced.between(char_code, 0x20, 0x7F)) {
                 switch (char_code & 0xF0) { // 16 string-Elemente je 8 Byte = 128
                     case 0x20:
                         return "\x00\x00\x00\x00\x00\x00\x5F\x00\x00\x00\x00\x07\x00\x07\x00\x14\x7F\x14\x7F\x14\x24\x2A\x7F\x2A\x12\x23\x13\x08\x64\x62\x36\x49\x55\x22\x50\x00\x05\x03\x00\x00\x1C\x22\x41\x00\x00\x41\x22\x1C\x00\x00\x08\x2A\x1C\x2A\x08\x08\x08\x3E\x08\x08\xA0\x60\x00\x00\x00\x08\x08\x08\x08\x08\x60\x60\x00\x00\x00\x20\x10\x08\x04\x02".substr((char_code & 0x0F) * 5, 5)
