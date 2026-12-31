@@ -230,15 +230,15 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         // ========== group="Response" subcategory="MP3 Player" color=#000080
 
         //% group="Response" subcategory="MP3 Player" color=#000080
-        //% block="wenn %command" weight=5
-        export function has_response(response_code: e_response) {
-            return mp3 ? mp3.has_response(response_code) : false
+        //% block="wenn %e" weight=5
+        export function has_response(e: e_response) {
+            return mp3 ? mp3.has_response(e) : false
         }
 
         //% group="Response" subcategory="MP3 Player" color=#000080
-        //% block="Antwort abholen %response_code" weight=4
-        export function pop_response(response_code: e_response) {
-            return mp3 ? mp3.pop_response(response_code) : -1
+        //% block="Antwort abholen %e" weight=4
+        export function pop_response(e: e_response) {
+            return mp3 ? mp3.pop_response(e) : -1
         }
 
 
