@@ -3,14 +3,19 @@ function keypad () {
     zeichen = String.fromCharCode(key_code)
     serial.advanced.comment(serial.advanced.serial_advanced_text("*=42 #=35 0=48 9=57"))
     if (zeichen == "*") {
-        let eingabe = ""
-        if (eingabe.charAt(0) == "*") {
-        	
+        if (eingabe == "*") {
+            serial.mp3.playlist_edit_next()
+        } else {
+            eingabe = "*"
         }
+        serial.mp3.playlist_edit_display(eingabe)
     } else if (zeichen == "#") {
     	
     } else if (serial.advanced.between(key_code, 48, 57)) {
-    	
+        if (serial.advanced.between(eingabe.length, 1, 5) && eingabe.charAt(0) == "*") {
+            eingabe = "" + eingabe + zeichen
+            serial.mp3.playlist_edit_display(eingabe)
+        }
     } else {
         basic.pause(500)
     }
@@ -40,12 +45,13 @@ input.onButtonEvent(Button.A, input.buttonEventValue(ButtonEvent.Hold), function
 input.onButtonEvent(Button.B, input.buttonEventValue(ButtonEvent.Hold), function () {
     basic.clearScreen()
     serial.mp3.playlist_clear(0)
-    serial.mp3.set_playlist(0, 1, 11)
-    serial.mp3.set_playlist(4, 4, 1)
-    serial.mp3.set_playlist(2, 6, 4)
+    serial.mp3.playlist_set(0, 1, 11)
+    serial.mp3.playlist_set(4, 4, 1)
+    serial.mp3.playlist_set(2, 6, 4)
     serial.mp3.play(1, 4, serial.mp3.e_repeat.playlist)
 })
 let r = 0
+let eingabe = ""
 let zeichen = ""
 let key_code = 0
 let oled: serial.oled_class = null
@@ -77,5 +83,10 @@ basic.forever(function () {
         oled.log_text(serial.advanced.hex(r, "x"), 9)
     } else {
     	
+    }
+    serial.advanced.comment(serial.advanced.serial_advanced_text("Playlist bearbeiten mit Keypad"))
+    if (serial.key.connected()) {
+        keypad()
+        serial.mp3.playlist_display()
     }
 })

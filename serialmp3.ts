@@ -269,7 +269,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         //% block="Playlist %index Ordner %ordner Titel %titel" weight=8
         //% index.min=0 index.max=7 index.defl=0
         //% ordner.min=1 ordner.max=99 ordner.defl=1 titel.min=1 titel.max=255 titel.defl=1
-        export function set_playlist(index: number, ordner: number, titel: number) {
+        export function playlist_set(index: number, ordner: number, titel: number) {
             if (mp3 && index >= 0 && index < mp3.playlist.length)
                 mp3.playlist[index] = ordner * 1000 + titel
         }
@@ -301,7 +301,22 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             ondisplay_eventhandler = cb
         }
 
+        //% group="Playlist" subcategory="MP3 Player" color=#000080
+        //% block="nächste Zeile" weight=3
+        export function playlist_edit_next() {
+            if (mp3) {
+                ondisplay_eventhandler(mp3.edit_index, 8, 15, "--") // aktuelle Zeile löschen
+                mp3.playlist_edit_next()
+            }
+        }
 
+        //% group="Playlist" subcategory="MP3 Player" color=#000080
+        //% block="Eingabe anzeigen %text" weight=2
+        export function playlist_edit_display(text: string) {
+            if (mp3 && ondisplay_eventhandler) {
+                ondisplay_eventhandler(mp3.edit_index, 8, 15, text)
+            }
+        }
 
 
         // group="Playlist" subcategory="MP3 Player" color=#000080
