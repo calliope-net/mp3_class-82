@@ -20,6 +20,8 @@ function keypad (zeichencode: number) {
     } else if (serial.advanced.between(zeichencode, 48, 57)) {
         if (serial.advanced.between(eingabe.length, 1, 5) && eingabe.charAt(0) == "*") {
             eingabe = "" + eingabe + String.fromCharCode(zeichencode)
+        } else if (eingabe.length >= 6 && eingabe.charAt(0) == "*") {
+            eingabe = "*" + eingabe.substr(2, 4) + String.fromCharCode(zeichencode)
         }
     }
     return eingabe
