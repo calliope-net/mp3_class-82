@@ -1,31 +1,3 @@
-function keypad (zeichencode: number) {
-    serial.advanced.comment(serial.advanced.serial_advanced_text("*=42 #=35 0=48 9=57"))
-    if (zeichencode == 42) {
-        if (eingabe == "*") {
-            serial.mp3.playlist_edit_next()
-        } else {
-            eingabe = "*"
-        }
-    } else if (zeichencode == 35) {
-        if (eingabe == "*") {
-            eingabe = ""
-        } else if (serial.advanced.between(eingabe.length, 5, 6)) {
-            serial.mp3.playlist_set(-1, parseFloat(eingabe.substr(1, eingabe.length - 4)), parseFloat(eingabe.substr(-3, 3)))
-            eingabe = "*"
-            serial.mp3.playlist_edit_next()
-        } else if (eingabe == "*0") {
-            serial.mp3.playlist_set(-1, 0, 0)
-            eingabe = "*"
-        }
-    } else if (serial.advanced.between(zeichencode, 48, 57)) {
-        if (serial.advanced.between(eingabe.length, 1, 5) && eingabe.charAt(0) == "*") {
-            eingabe = "" + eingabe + String.fromCharCode(zeichencode)
-        } else if (eingabe.length >= 6 && eingabe.charAt(0) == "*") {
-            eingabe = "*" + eingabe.substr(2, 4) + String.fromCharCode(zeichencode)
-        }
-    }
-    return eingabe
-}
 serial.mp3.ondisplay_event(function (zeile, von, bis, text) {
     oled.write_text(zeile, von, bis, text)
 })
@@ -56,6 +28,35 @@ input.onButtonEvent(Button.B, input.buttonEventValue(ButtonEvent.Hold), function
     serial.mp3.playlist_set(2, 6, 4)
     serial.mp3.play(1, 4, serial.mp3.e_repeat.playlist)
 })
+function keypad_ (zeichencode: number) {
+    serial.advanced.comment(serial.advanced.serial_advanced_text("*=42 #=35 0=48 9=57"))
+    if (zeichencode == 42) {
+        if (eingabe == "*") {
+            serial.mp3.playlist_edit_next()
+        } else {
+            eingabe = "*"
+        }
+    } else if (zeichencode == 35) {
+        if (eingabe == "*") {
+            eingabe = ""
+        } else if (serial.advanced.between(eingabe.length, 5, 6)) {
+            serial.mp3.playlist_set(-1, parseFloat(eingabe.substr(1, eingabe.length - 4)), parseFloat(eingabe.substr(-3, 3)))
+            eingabe = "*"
+            serial.mp3.playlist_edit_next()
+        } else if (eingabe == "*0") {
+            serial.mp3.playlist_set(-1, 0, 0)
+            eingabe = "*"
+        }
+    } else if (serial.advanced.between(zeichencode, 48, 57)) {
+        if (serial.advanced.between(eingabe.length, 1, 5) && eingabe.charAt(0) == "*") {
+            eingabe = "" + eingabe + String.fromCharCode(zeichencode)
+        } else if (eingabe.length >= 6 && eingabe.charAt(0) == "*") {
+            eingabe = "*" + eingabe.substr(2, 4) + String.fromCharCode(zeichencode)
+        }
+    }
+    return eingabe
+}
+let key_string = ""
 let key_code = 0
 let r = 0
 let eingabe = ""
@@ -95,7 +96,7 @@ basic.forever(function () {
     if (serial.key.connected()) {
         key_code = serial.key.read()
         if (key_code > 0) {
-            serial.mp3.playlist_edit_display(keypad(key_code))
+            key_string = serial.mp3.playlist_edit(key_code, 9)
             serial.mp3.playlist_display()
         }
     }

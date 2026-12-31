@@ -23,6 +23,7 @@ namespace serial // mp3_class.ts
         public readonly playlist: number[] // readonly immer 8 Elemente
         public play_index: number = 0 // aktueller Titel in der Playlist
         public edit_index: number = 0 // aktuelle Eingabezeile in der Playlist (KeyPad)
+        private edit_string: string = ""
         public readonly displaylist: string[]
 
 
@@ -277,8 +278,47 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
         }
 
         public playlist_edit_next() {
-            if (++this.edit_index >= this.playlist.length)
+            mp3.ondisplay_eventhandler(this.edit_index, 8, 15, "--") // aktuelle Zeile löschen
+            if (++this.edit_index >= this.playlist.length) // nächste Zeile oder Anfang
                 this.edit_index = 0
+        }
+
+
+        public playlist_edit(zeichencode: number, von = 8, bis = 15) {
+            //serial.advanced.comment(serial.advanced.serial_advanced_text("*=42 #=35 0=48 9=57"))
+            // *=42 #=35 0=48 9=57
+            if (zeichencode == 42) {
+                if (this.edit_string == "*") {
+                    this.playlist_edit_next()
+                } else {
+                    this.edit_string = "*"
+                }
+            } else if (zeichencode == 35) {
+                if (this.edit_string == "*") {
+                    this.edit_string = ""
+                } else if (advanced.between(this.edit_string.length, 5, 6)) {
+                    this.playlist[this.edit_index] =
+                        parseInt(this.edit_string.substr(1, this.edit_string.length - 4)) * 1000
+                        + parseInt(this.edit_string.substr(-3, 3))
+                    //playlist_set(-1, parseFloat(eingabe.substr(1, eingabe.length - 4)), parseFloat(eingabe.substr(-3, 3)))
+
+                    this.edit_string = "*"
+                    this.playlist_edit_next()
+                } else if (this.edit_string == "*0") {
+                    //playlist_set(-1, 0, 0)
+                    this.playlist[this.edit_index] = 0
+                    this.edit_string = "*"
+                }
+            } else if (advanced.between(zeichencode, 48, 57)) {
+                if (advanced.between(this.edit_string.length, 1, 5) && this.edit_string.charAt(0) == "*") {
+                    this.edit_string = "" + this.edit_string + String.fromCharCode(zeichencode)
+                } else if (this.edit_string.length >= 6 && this.edit_string.charAt(0) == "*") {
+                    this.edit_string = "*" + this.edit_string.substr(2, 4) + String.fromCharCode(zeichencode)
+                }
+            }
+            mp3.ondisplay_eventhandler(this.edit_index, von, bis, this.edit_string)
+            return this.edit_string
+
         }
 
     } // export class mp3_class

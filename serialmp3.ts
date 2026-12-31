@@ -320,6 +320,17 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             }
         }
 
+        //% group="Playlist" subcategory="MP3 Player" color=#000080
+        //% block="Playlist bearbeiten %zeichencode || Display von %von bis %bis" weight=1
+        //% von.min=0 von.max=15 von.defl=8 
+        //% bis.min=0 bis.max=15 bis.defl=15
+        export function playlist_edit(zeichencode: number, von?: number, bis?: number) {
+            if (mp3) {
+                return mp3.playlist_edit(zeichencode, von, bis)
+            } else
+                return ""
+        }
+
 
         // group="Playlist" subcategory="MP3 Player" color=#000080
         // block="Playlist[]" weight=2
