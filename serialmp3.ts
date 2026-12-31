@@ -105,17 +105,17 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             if (mp3) {
                 if (repeat === e_repeat.playlist) {
                     if (mp3.playlist_empty())   // nur wenn leer, die Parameter rein schreiben
-                        mp3.playlist[0] = ordner * 1000 + titel
+                        mp3.playlist_set(0, ordner, titel) //mp3.playlist[0] = ordner * 1000 + titel
                     // sonst werden die Parameter ordner, titel ignoriert
-                    mp3.folder = Math.idiv(mp3.playlist[mp3.play_index], 1000)  // 0 xx___ Ordner bis 99
-                    mp3.track = mp3.playlist[mp3.play_index] % 1000             // 1 __xxx Track bis 255
+                    mp3.folder = mp3.playlist_ordner(mp3.play_index)// Math.idiv(mp3.playlist[mp3.play_index], 1000)  // 0 xx___ Ordner bis 99
+                    mp3.track = mp3.playlist_titel(mp3.play_index) // mp3.playlist[mp3.play_index] % 1000             // 1 __xxx Track bis 255
                 } else {
                     mp3.folder = ordner
                     mp3.track = titel // Math.min(Math.max(titel, 1), YX5300.MAX_TRACKS_PER_FOLDER)
                     if (repeat === e_repeat.folder)
                         mp3.playlist_clear(0) // gespielte Titel werden angehängt (in mp3.play_track())
                     else // e_repeat.einmal e_repeat.wiederholen
-                        mp3.playlist[0] = ordner * 1000 + titel // den einen Titel an [0] eintragen
+                        mp3.playlist_set(0, ordner, titel) // mp3.playlist[0] = ordner * 1000 + titel // den einen Titel an [0] eintragen
                 }
                 mp3.play_index = 0                                          // Playlist von vorn beginnen
                 mp3.repeat_mode = repeat // Parameter
@@ -270,10 +270,12 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         //% index.min=0 index.max=7 index.defl=0
         //% ordner.min=1 ordner.max=99 ordner.defl=1 titel.min=1 titel.max=255 titel.defl=1
         export function playlist_set(index: number, ordner: number, titel: number) {
-            if (mp3 && index == -1)
-                index = mp3.edit_index
-            if (mp3 && index >= 0 && index < mp3.playlist.length)
-                mp3.playlist[index] = ordner * 1000 + titel
+            if (mp3)
+                mp3.playlist_set(index, ordner, titel)
+            //if (mp3 && index == -1)
+            //    index = mp3.edit_index
+            //if (mp3 && index >= 0 && index < mp3.playlist.length)
+            //    mp3.playlist[index] = ordner * 1000 + titel
         }
 
         //% group="Playlist" subcategory="MP3 Player" color=#000080
@@ -283,8 +285,8 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         export function playlist_display(von?: number, bis?: number) {
             if (mp3 && ondisplay_eventhandler) {
 
-                for (let zeile = 0; zeile < mp3.playlist.length; zeile++) {
-                    const zahl = mp3.playlist[zeile].toString()
+                for (let zeile = 0; zeile < mp3.playlist_length; zeile++) {
+                    const zahl = (mp3.playlist_ordner(zeile) * 1000 + mp3.playlist_titel(zeile)).toString() // mp3.playlist[zeile].toString()
                     const text = ((zeile === mp3.play_index) ? "*" : " ")   // 1 Zeichen
                         + zeile.toString()                                  // 1 Zeichen 0..7
                         + ((zeile === mp3.edit_index) ? "*" : " ")          // 1 Zeichen
@@ -316,7 +318,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             ondisplay_eventhandler = cb
         }
 
-     
+
 
         // ========== ENUMs
 

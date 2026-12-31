@@ -3,7 +3,7 @@ namespace serial // mp3_class.ts
     /*
 
     */ {
-    // 2. Die Klasse selbst (kostet 0 Bytes in der .hex, solange create() nirgends aufgerufen wird!)
+    // 2. Die Klasse selbst (kostet 0 Bytes in der .hex, solange new mp3_class() nirgends aufgerufen wird!)
     export class mp3_class {
         // Programm Status (nicht vom mp3 Modul)
         public folder: number = 1   // Ordner
@@ -20,7 +20,8 @@ namespace serial // mp3_class.ts
         private response_values: number[] = []
 
         // Playlist
-        public readonly playlist: number[] // readonly immer 8 Elemente
+        private readonly playlist: number[] // readonly immer 8 Elemente
+        public readonly playlist_length: number
         public play_index: number = 0 // aktueller Titel in der Playlist
         public edit_index: number = 0 // aktuelle Eingabezeile in der Playlist (KeyPad)
         private edit_string: string = ""
@@ -34,6 +35,7 @@ namespace serial // mp3_class.ts
             basic.pause(100)
 
             this.playlist = [0, 0, 0, 0, 0, 0, 0, 0] // readonly immer 8 Elemente
+            this.playlist_length = this.playlist.length
             this.displaylist = ["", "", "", "", "", "", "", ""]
 
             control.inBackground(() => this.read_serial_background())
@@ -250,8 +252,6 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
         // ========== Playlist
 
         public playlist_clear(ab: number) { // ohne Parameter ab nächsten Eintrag löschen (für nächsten/vorh Titel)
-            //if (ab === undefined)
-            //    ab = this.play_index + 1
             for (let i = Math.constrain(ab, 0, this.playlist.length - 1); i < this.playlist.length; i++)
                 this.playlist[i] = 0
         }
@@ -263,6 +263,29 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             //this.play_index = 0
             return true
         }
+
+        public playlist_ordner(index: number) {
+            return Math.idiv(this.playlist[index], 1000)
+        }
+
+        public playlist_titel(index: number) {
+            return this.playlist[index] % 1000
+        }
+
+        public playlist_set(index: number, ordner: number, titel: number) {
+            if (index >= 0 && index < this.playlist.length
+                && ordner >= 0 && ordner <= 99
+                && titel >= 0 && titel <= 255) {
+
+                if (ordner == 0 || titel == 0)
+                    this.playlist[index] = 0
+                else
+                    this.playlist[index] = ordner * 1000 + titel
+                return true
+            } else
+                return false
+        }
+
 
         private playlist_append(value: number): void { // schreibt in die erste freie Stelle
             for (let i = 0; i < this.playlist.length; i++)
@@ -278,47 +301,46 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
         }
 
         private playlist_edit_next(von: number, bis: number) {
-            mp3.ondisplay_eventhandler(this.edit_index, von, bis, "--") // aktuelle Zeile löschen
+            if (mp3.ondisplay_eventhandler)
+                mp3.ondisplay_eventhandler(this.edit_index, von, bis, "--") // aktuelle Zeile auf dem Display löschen
             if (++this.edit_index >= this.playlist.length) // nächste Zeile oder Anfang
                 this.edit_index = 0
         }
 
 
         public playlist_edit(zeichencode: number, von = 8, bis = 15) {
-            //serial.advanced.comment(serial.advanced.serial_advanced_text("*=42 #=35 0=48 9=57"))
             // *=42 #=35 0=48 9=57
             if (zeichencode == 42) {
-                if (this.edit_string == "*") {
+                if (this.edit_string == "*") { // wenn "*" auf nächste Zeile springen
                     this.playlist_edit_next(von, bis)
                 } else {
-                    this.edit_string = "*"
+                    this.edit_string = "*" // sonst löschen und auf "*" setzen
                 }
-            } else if (zeichencode == 35) {
-                if (this.edit_string == "*") {
+            } else if (zeichencode == 35) { // "#"
+                if (this.edit_string == "*") { // bei "*#" Eingabe löschen ""
                     this.edit_string = ""
-                } else if (advanced.between(this.edit_string.length, 5, 6)) {
-                    this.playlist[this.edit_index] =
-                        parseInt(this.edit_string.substr(1, this.edit_string.length - 4)) * 1000
-                        + parseInt(this.edit_string.substr(-3, 3))
-                    //playlist_set(-1, parseFloat(eingabe.substr(1, eingabe.length - 4)), parseFloat(eingabe.substr(-3, 3)))
+                } else if (advanced.between(this.edit_string.length, 5, 6)) { // * und 4 oder 5 Ziffern
+                    if (this.playlist_set(this.edit_index,
+                        parseInt(this.edit_string.substr(1, this.edit_string.length - 4)), // in Playlist eintragen
+                        parseInt(this.edit_string.substr(-3, 3)))) {
 
-                    this.edit_string = "*"
-                    this.playlist_edit_next(von, bis)
-                } else if (this.edit_string == "*0") {
-                    //playlist_set(-1, 0, 0)
+                        this.edit_string = "*" // nur bei true auf nächste Zeile springen "*"
+                        this.playlist_edit_next(von, bis)
+                    }
+                } else if (this.edit_string == "*0") { // "*0#" aktuelle Zeile in Playlist löschen
                     this.playlist[this.edit_index] = 0
                     this.edit_string = "*"
                 }
-            } else if (advanced.between(zeichencode, 48, 57)) {
-                if (advanced.between(this.edit_string.length, 1, 5) && this.edit_string.charAt(0) == "*") {
-                    this.edit_string = "" + this.edit_string + String.fromCharCode(zeichencode)
-                } else if (this.edit_string.length >= 6 && this.edit_string.charAt(0) == "*") {
-                    this.edit_string = "*" + this.edit_string.substr(2, 4) + String.fromCharCode(zeichencode)
+            } else if (advanced.between(zeichencode, 48, 57)) { // Ziffern 0..9
+                if (advanced.between(this.edit_string.length, 1, 5) && this.edit_string.charAt(0) == "*") { // * und 0..4 Ziffern
+                    this.edit_string = this.edit_string + String.fromCharCode(zeichencode) // Ziffer als char anhängen
+                } else if (this.edit_string.length >= 6 && this.edit_string.charAt(0) == "*") { // * und 5 Ziffern
+                    this.edit_string = "*" + this.edit_string.substr(2, 4) + String.fromCharCode(zeichencode) // links schieben und Ziffer anhängen
                 }
             }
-            mp3.ondisplay_eventhandler(this.edit_index, von, bis, this.edit_string)
+            if (mp3.ondisplay_eventhandler)
+                mp3.ondisplay_eventhandler(this.edit_index, von, bis, this.edit_string)
             return this.edit_string
-
         }
 
     } // export class mp3_class

@@ -28,43 +28,14 @@ input.onButtonEvent(Button.B, input.buttonEventValue(ButtonEvent.Hold), function
     serial.mp3.playlist_set(2, 6, 4)
     serial.mp3.play(1, 4, serial.mp3.e_repeat.playlist)
 })
-function keypad_ (zeichencode: number) {
-    serial.advanced.comment(serial.advanced.serial_advanced_text("*=42 #=35 0=48 9=57"))
-    if (zeichencode == 42) {
-        if (eingabe == "*") {
-        	
-        } else {
-            eingabe = "*"
-        }
-    } else if (zeichencode == 35) {
-        if (eingabe == "*") {
-            eingabe = ""
-        } else if (serial.advanced.between(eingabe.length, 5, 6)) {
-            serial.mp3.playlist_set(-1, parseFloat(eingabe.substr(1, eingabe.length - 4)), parseFloat(eingabe.substr(-3, 3)))
-            eingabe = "*"
-        } else if (eingabe == "*0") {
-            serial.mp3.playlist_set(-1, 0, 0)
-            eingabe = "*"
-        }
-    } else if (serial.advanced.between(zeichencode, 48, 57)) {
-        if (serial.advanced.between(eingabe.length, 1, 5) && eingabe.charAt(0) == "*") {
-            eingabe = "" + eingabe + String.fromCharCode(zeichencode)
-        } else if (eingabe.length >= 6 && eingabe.charAt(0) == "*") {
-            eingabe = "*" + eingabe.substr(2, 4) + String.fromCharCode(zeichencode)
-        }
-    }
-    return eingabe
-}
 let key_string = ""
 let key_code = 0
 let r = 0
-let eingabe = ""
 let oled: serial.oled_class = null
 oled = serial.oled.oled_new(serial.oled.pages.y64, false, true)
 oled.write_text(7, 0, 15, serial.oled.serial_oled_text("mp3_class-82"), serial.oled.align.right)
 serial.mp3.connect(SerialPin.C16, SerialPin.C17)
 serial.mp3.set_volume(25)
-eingabe = ""
 basic.forever(function () {
     serial.advanced.comment(serial.advanced.serial_advanced_text("1. mp3 Modul Status auswerten"))
     if (serial.mp3.has_response(serial.mp3.e_response.PLAY_TRACK)) {
