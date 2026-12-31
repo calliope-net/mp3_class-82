@@ -303,22 +303,22 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             ondisplay_eventhandler = cb
         }
 
-        //% group="Playlist" subcategory="MP3 Player" color=#000080
-        //% block="nächste Zeile" weight=3
-        export function playlist_edit_next() {
+        // group="Playlist" subcategory="MP3 Player" color=#000080
+        // block="nächste Zeile" weight=3
+        /* export function playlist_edit_next() {
             if (mp3) {
                 ondisplay_eventhandler(mp3.edit_index, 8, 15, "--") // aktuelle Zeile löschen
-                mp3.playlist_edit_next()
+                //mp3.playlist_edit_next()
             }
-        }
+        } */
 
-        //% group="Playlist" subcategory="MP3 Player" color=#000080
-        //% block="Eingabe anzeigen %text" weight=2
-        export function playlist_edit_display(text: string) {
+        // group="Playlist" subcategory="MP3 Player" color=#000080
+        // block="Eingabe anzeigen %text" weight=2
+        /* export function playlist_edit_display(text: string) {
             if (mp3 && ondisplay_eventhandler) {
                 ondisplay_eventhandler(mp3.edit_index, 8, 15, text)
             }
-        }
+        } */
 
         //% group="Playlist" subcategory="MP3 Player" color=#000080
         //% block="Playlist bearbeiten %zeichencode || Display von %von bis %bis" weight=1

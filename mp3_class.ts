@@ -277,8 +277,8 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             this.playlist[this.play_index] = value
         }
 
-        public playlist_edit_next() {
-            mp3.ondisplay_eventhandler(this.edit_index, 8, 15, "--") // aktuelle Zeile löschen
+        private playlist_edit_next(von: number, bis: number) {
+            mp3.ondisplay_eventhandler(this.edit_index, von, bis, "--") // aktuelle Zeile löschen
             if (++this.edit_index >= this.playlist.length) // nächste Zeile oder Anfang
                 this.edit_index = 0
         }
@@ -289,7 +289,7 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             // *=42 #=35 0=48 9=57
             if (zeichencode == 42) {
                 if (this.edit_string == "*") {
-                    this.playlist_edit_next()
+                    this.playlist_edit_next(von, bis)
                 } else {
                     this.edit_string = "*"
                 }
@@ -303,7 +303,7 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                     //playlist_set(-1, parseFloat(eingabe.substr(1, eingabe.length - 4)), parseFloat(eingabe.substr(-3, 3)))
 
                     this.edit_string = "*"
-                    this.playlist_edit_next()
+                    this.playlist_edit_next(von, bis)
                 } else if (this.edit_string == "*0") {
                     //playlist_set(-1, 0, 0)
                     this.playlist[this.edit_index] = 0

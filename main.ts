@@ -32,7 +32,7 @@ function keypad_ (zeichencode: number) {
     serial.advanced.comment(serial.advanced.serial_advanced_text("*=42 #=35 0=48 9=57"))
     if (zeichencode == 42) {
         if (eingabe == "*") {
-            serial.mp3.playlist_edit_next()
+        	
         } else {
             eingabe = "*"
         }
@@ -42,7 +42,6 @@ function keypad_ (zeichencode: number) {
         } else if (serial.advanced.between(eingabe.length, 5, 6)) {
             serial.mp3.playlist_set(-1, parseFloat(eingabe.substr(1, eingabe.length - 4)), parseFloat(eingabe.substr(-3, 3)))
             eingabe = "*"
-            serial.mp3.playlist_edit_next()
         } else if (eingabe == "*0") {
             serial.mp3.playlist_set(-1, 0, 0)
             eingabe = "*"
