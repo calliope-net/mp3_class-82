@@ -40,9 +40,7 @@ namespace serial // mp3_class.ts
             //serial.setRxBufferSize(32)
             basic.pause(100)
 
-
             this.playlist = [0, 0, 0, 0, 0, 0, 0, 0] // readonly immer 8 Elemente
-            //this.playlist_length = this.playlist.length
             this.displaylist = ["", "", "", "", "", "", "", ""]
 
             this.commandBuffer = Buffer.create(8)
@@ -57,8 +55,9 @@ namespace serial // mp3_class.ts
             // im constructor keine Blöcke mit mp3. aufrufen!
         }
 
-        // Programm Status (nicht vom mp3 Modul)
-        
+
+        // ========== Programm Status (nicht vom mp3 Modul)
+
         public status(e: mp3.e_status): number {
             switch (e) {
                 case mp3.e_status.folder: return this.folder
@@ -141,11 +140,6 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                             // alle anderen mp3.e_response: unaufgefordert und Antworten auf Abfragen (Query)
                             this.store_response(response, value)
                         }
-                        /* this.handle_response(
-                            rest_buffer[2], // Response-Code; Das eigentliche Command-Byte (z. B. 0x3D = Track beendet)
-                            rest_buffer[4], // High-Byte
-                            rest_buffer[5]  // Low-Byte
-                        ) */
                     }
                 }
                 basic.pause(100)
@@ -188,39 +182,31 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                     this.play_track()
                     break
                 case mp3.e_run_command.INCREASE_VOLUME:
-                    //set_volume(this.volume + 1)
                     if (this.volume < this.MAX_VOLUME)
                         this.serial_write(mp3e.e_command.SET_VOLUME, 0, ++this.volume)
                     break
                 case mp3.e_run_command.DECREASE_VOLUME:
-                    //set_volume(this.volume - 1)
                     if (this.volume > 0)
                         this.serial_write(mp3e.e_command.SET_VOLUME, 0, --this.volume)
                     break
                 case mp3.e_run_command.PAUSE:
                     this.play_status = 2
-                    //mp3.send_command(YX5300.pause())
                     this.serial_write(mp3e.e_command.PAUSE, 0, 0)
                     break
                 case mp3.e_run_command.RESUME:
                     this.play_status = 1
-                    //mp3.send_command(YX5300.resume())
                     this.serial_write(mp3e.e_command.RESUME, 0, 0)
                     break
                 case mp3.e_run_command.STOP:
                     this.play_status = 0 // 0 Stopped, 1 Playing, 2 Paused
-                    //mp3.send_command(YX5300.stop())
                     this.serial_write(mp3e.e_command.STOP, 0, 0)
                     break
                 case mp3.e_run_command.MUTE:
-                    //mp3.send_command(YX5300.mute())
                     this.serial_write(mp3e.e_command.MUTE, 0, 1)
                     break
                 case mp3.e_run_command.UNMUTE:
-                    //mp3.send_command(YX5300.unmute())
                     this.serial_write(mp3e.e_command.MUTE, 0, 0)
                     break
-
                 case mp3.e_run_command.RANDOM:
                     this.serial_write(mp3e.e_command.PLAY_RANDOM, 0, 0)
                     break
@@ -236,9 +222,7 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
         // ========== Kommandos mit Parameter
 
         public set_volume(volume: number): void {
-            //if (mp3) { //&& volume >= 0 && volume <= 30
             this.volume = Math.min(Math.max(volume, 0), this.MAX_VOLUME)
-            //mp3.send_command(YX5300.setVolume(volume))
             this.serial_write(mp3e.e_command.SET_VOLUME, 0, this.volume)
         }
 
@@ -266,15 +250,15 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                 if (this.playlist_empty())   // nur wenn leer, die Parameter rein schreiben
                     mp3.playlist_set(0, ordner, titel) //mp3.playlist[0] = ordner * 1000 + titel
                 // sonst werden die Parameter ordner, titel ignoriert
-                this.folder = this.playlist_ordner(this.play_index)// Math.idiv(mp3.playlist[mp3.play_index], 1000)  // 0 xx___ Ordner bis 99
-                this.track = this.playlist_titel(this.play_index) // mp3.playlist[mp3.play_index] % 1000             // 1 __xxx Track bis 255
+                this.folder = this.playlist_ordner(this.play_index)  // 0 xx___ Ordner bis 99
+                this.track = this.playlist_titel(this.play_index)    // 1 __xxx Track bis 255
             } else {
                 this.folder = ordner
-                this.track = titel // Math.min(Math.max(titel, 1), YX5300.MAX_TRACKS_PER_FOLDER)
+                this.track = titel
                 if (repeat === mp3.e_repeat.folder)
                     mp3.playlist_clear(0) // gespielte Titel werden angehängt (in mp3.play_track())
                 else // e_repeat.einmal e_repeat.wiederholen
-                    mp3.playlist_set(0, ordner, titel) // mp3.playlist[0] = ordner * 1000 + titel // den einen Titel an [0] eintragen
+                    mp3.playlist_set(0, ordner, titel) // den einen Titel an [0] eintragen
             }
             this.play_index = 0                                          // Playlist von vorn beginnen
             this.repeat_mode = repeat // Parameter
@@ -323,7 +307,6 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             if (response_code === mp3.e_response.RESPONSE) // testen, ob irgend ein Eintrag in der Liste response_codes ist
                 return this.response_codes.length > 0 // ist true, bis die ganze Liste mit pop_response geleert wurde
             else
-                //return mp3.has_response(response_code)
                 return this.response_codes.indexOf(response_code) >= 0 // bei normaler Response testen, ob dieser Eintrag vorhanden ist
         }
 
@@ -388,30 +371,30 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
         public playlist_edit(zeichencode: number, von = 8, bis = 15) {
             // *=42 #=35 0=48 9=57
             if (zeichencode == 42) {
-                if (this.edit_string == "*") { // wenn "*" auf nächste Zeile springen
+                if (this.edit_string == "*") {  // wenn "*" auf nächste Zeile springen
                     this.playlist_edit_next(von, bis)
                 } else {
-                    this.edit_string = "*" // sonst löschen und auf "*" setzen
+                    this.edit_string = "*"      // sonst löschen und auf "*" setzen
                 }
-            } else if (zeichencode == 35) { // "#"
-                if (this.edit_string == "*") { // bei "*#" Eingabe löschen ""
+            } else if (zeichencode == 35) {     // "#"
+                if (this.edit_string == "*") {  // bei "*#" Eingabe löschen ""
                     this.edit_string = ""
-                } else if (advanced.between(this.edit_string.length, 5, 6)) { // * und 4 oder 5 Ziffern
+                } else if (advanced.between(this.edit_string.length, 5, 6)) {   // * und 4..5 Ziffern
                     if (this.playlist_set(this.edit_index,
-                        parseInt(this.edit_string.substr(1, this.edit_string.length - 4)), // in Playlist eintragen
+                        parseInt(this.edit_string.substr(1, this.edit_string.length - 4)),  // in Playlist eintragen
                         parseInt(this.edit_string.substr(-3, 3)))) {
 
-                        this.edit_string = "*" // nur bei true auf nächste Zeile springen "*"
+                        this.edit_string = "*"          // nur bei true auf nächste Zeile springen "*"
                         this.playlist_edit_next(von, bis)
                     }
-                } else if (this.edit_string == "*0") { // "*0#" aktuelle Zeile in Playlist löschen
+                } else if (this.edit_string == "*0") {  // "*0#" aktuelle Zeile in Playlist löschen
                     this.playlist[this.edit_index] = 0
                     this.edit_string = "*"
                 }
             } else if (advanced.between(zeichencode, 48, 57)) { // Ziffern 0..9
                 if (advanced.between(this.edit_string.length, 1, 5) && this.edit_string.charAt(0) == "*") { // * und 0..4 Ziffern
-                    this.edit_string = this.edit_string + String.fromCharCode(zeichencode) // Ziffer als char anhängen
-                } else if (this.edit_string.length >= 6 && this.edit_string.charAt(0) == "*") { // * und 5 Ziffern
+                    this.edit_string += String.fromCharCode(zeichencode)                                    // Ziffer als char anhängen
+                } else if (this.edit_string.length >= 6 && this.edit_string.charAt(0) == "*") {             // * und 5 Ziffern
                     this.edit_string = "*" + this.edit_string.substr(2, 4) + String.fromCharCode(zeichencode) // links schieben und Ziffer anhängen
                 }
             }
@@ -423,10 +406,10 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
         public playlist_display(von: number, bis: number) {
             if (mp3.ondisplay_eventhandler) {
                 for (let zeile = 0; zeile < this.playlist.length; zeile++) {
-                    const zahl = this.playlist[zeile].toString()// (mp3.playlist_ordner(zeile) * 1000 + mp3.playlist_titel(zeile)).toString() // 
-                    const text = ((zeile === this.play_index) ? "*" : " ")   // 1 Zeichen
+                    const zahl = this.playlist[zeile].toString()
+                    const text = ((zeile === this.play_index) ? "*" : " ")  // 1 Zeichen
                         + zeile.toString()                                  // 1 Zeichen 0..7
-                        + ((zeile === this.edit_index) ? "*" : " ")          // 1 Zeichen
+                        + ((zeile === this.edit_index) ? "*" : " ")         // 1 Zeichen
                         + "     ".substr(0, 5 - zahl.length) + zahl         // 5 Zeichen = 8 Zeichen
 
                     if (this.displaylist[zeile] !== text) {
@@ -437,41 +420,43 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             }
         }
 
-
-
     } // export class mp3_class
 
     namespace mp3e { // nur in class mp3_class benutzt, deshalb nicht export
 
         export const enum e_command {
             // 0x01 bis 0x19: Reine Steuerbefehle (Play, Pause, Lautstärke, Ordner wählen usw.).
-            //PLAY_NEXT_TRACK = 0x01, // CommandCode.PLAY_TRACK, 0x00, track
-            //PLAY_PREV_TRACK = 0x02,   //CommandCode.PLAY_PREV_TRACK, 0x00, 0x00
-            PLAY_TRACK = 0x03,	// CommandCode.PLAY_TRACK, 0x00, track
-            INCREASE_VOLUME = 0x04,	// CommandCode.INCREASE_VOLUME, 0x00, 0x00
-            DECREASE_VOLUME = 0x05,	// CommandCode.DECREASE_VOLUME, 0x00, 0x00
-            SET_VOLUME = 0x06,	// CommandCode.SET_VOLUME, 0x00, clippedVolume
-            REPEAT_TRACK = 0x08,	// CommandCode.REPEAT_TRACK, 0x00, track
-            SELECT_DEVICE = 0x09,	// CommandCode.SELECT_DEVICE, 0x00, 0x02
-            RESET = 0x0c,	// CommandCode.RESET, 0x00, 0x00
-            RESUME = 0x0d,	// CommandCode.RESUME, 0x00, 0x00
-            PAUSE = 0x0e,	// CommandCode.PAUSE, 0x00, 0x00
-            PLAY_TRACK_FROM_FOLDER = 0x0f,	// CommandCode.PLAY_TRACK_FROM_FOLDER, folder, track
-            STOP = 0x16,	// CommandCode.STOP, 0x00, 0x00
-            REPEAT_FOLDER = 0x17,	// CommandCode.REPEAT_FOLDER, folder, 0x02
-            PLAY_RANDOM = 0x18,	// CommandCode.PLAY_RANDOM, 0x00, 0x00
-            REPEAT_CURRENT_TRACK = 0x19,	// CommandCode.REPEAT_CURRENT_TRACK, 0x00, 0x00 enableRepeatModeForCurrentTrack
-            //CommandCode.REPEAT_CURRENT_TRACK, 0x00, 0x01 CommandCode.REPEAT_CURRENT_TRACK, 0x00, 0x01
-            MUTE = 0x1a,	// CommandCode.MUTE, 0x00, 0x01 mute
-            // CommandCode.MUTE, 0x00, 0x00 unmute
+            //PLAY_NEXT_TRACK = 0x01,   // CommandCode.PLAY_TRACK, 0x00, track
+            //PLAY_PREV_TRACK = 0x02,   // CommandCode.PLAY_PREV_TRACK, 0x00, 0x00
+            PLAY_TRACK = 0x03,	        // CommandCode.PLAY_TRACK, 0x00, track
+            INCREASE_VOLUME = 0x04,	    // CommandCode.INCREASE_VOLUME, 0x00, 0x00
+            DECREASE_VOLUME = 0x05,	    // CommandCode.DECREASE_VOLUME, 0x00, 0x00
+            SET_VOLUME = 0x06,	        // CommandCode.SET_VOLUME, 0x00, clippedVolume
+            REPEAT_TRACK = 0x08,	    // CommandCode.REPEAT_TRACK, 0x00, track
+            SELECT_DEVICE = 0x09,	    // CommandCode.SELECT_DEVICE, 0x00, 0x02
+            RESET = 0x0c,	            // CommandCode.RESET, 0x00, 0x00
+            RESUME = 0x0d,	            // CommandCode.RESUME, 0x00, 0x00
+            PAUSE = 0x0e,	            // CommandCode.PAUSE, 0x00, 0x00
+            PLAY_TRACK_FROM_FOLDER = 0x0f,  // CommandCode.PLAY_TRACK_FROM_FOLDER, folder, track
+            STOP = 0x16,	            // CommandCode.STOP, 0x00, 0x00
+            REPEAT_FOLDER = 0x17,	    // CommandCode.REPEAT_FOLDER, folder, 0x02
+            PLAY_RANDOM = 0x18,	        // CommandCode.PLAY_RANDOM, 0x00, 0x00
+            REPEAT_CURRENT_TRACK = 0x19,// CommandCode.REPEAT_CURRENT_TRACK, 0x00, 0x00 enableRepeatModeForCurrentTrack
+            //                             CommandCode.REPEAT_CURRENT_TRACK, 0x00, 0x01 disableRepeatMode
+            MUTE = 0x1a,	            // CommandCode.MUTE, 0x00, 0x01 mute
+            //                             CommandCode.MUTE, 0x00, 0x00 unmute
 
             // QUERY bedeutet - es kommt eine Response • 0x41 bis 0x4F: Reine Abfragen (Queries wie 0x48, 0x4C, 0x4E).
-            QUERY_STATUS = 0x42,//CommandCode.QUERY_STATUS, 0x00, 0x00
-            QUERY_VOLUME = 0x43,//CommandCode.QUERY_VOLUME, 0x00, 0x00
-            QUERY_TOTAL_TRACK_COUNT = 0x48, //CommandCode.QUERY_TOTAL_TRACK_COUNT, 0x00, 0x00 // liefert die Gesamtanzahl aller abspielbaren Audiodateien (MP3/WAV) auf der gesamten SD-Karte zurück.
-            QUERY_TRACK = 0x4c,             // CommandCode.QUERY_TRACK, 0x00, 0x00 // aktuellen Titel abfragen, globaler FAT-Dateiindex auf der gesamten SD Karte, nicht im Ordner
-            QUERY_FOLDER_TRACK_COUNT = 0x4e,// CommandCode.QUERY_FOLDER_TRACK_COUNT, 0x00, folder // Anzahl der Titel in dem als Parameter übergebenen Ordner
-            QUERY_FOLDER_COUNT = 0x4f       // CommandCode.QUERY_FOLDER_COUNT, 0x00, 0x00 // alle FAT Ordner, Unterordner auch versteckte
+            QUERY_STATUS = 0x42,            // CommandCode.QUERY_STATUS, 0x00, 0x00
+            QUERY_VOLUME = 0x43,            // CommandCode.QUERY_VOLUME, 0x00, 0x00
+            QUERY_TOTAL_TRACK_COUNT = 0x48, // CommandCode.QUERY_TOTAL_TRACK_COUNT, 0x00, 0x00 
+            // liefert die Gesamtanzahl aller abspielbaren Audiodateien (MP3/WAV) auf der gesamten SD-Karte zurück.
+            QUERY_TRACK = 0x4c,             // CommandCode.QUERY_TRACK, 0x00, 0x00 
+            // aktuellen Titel abfragen, globaler FAT-Dateiindex auf der gesamten SD Karte, nicht im Ordner
+            QUERY_FOLDER_TRACK_COUNT = 0x4e,// CommandCode.QUERY_FOLDER_TRACK_COUNT, 0x00, folder 
+            // Anzahl der Titel in dem als Parameter übergebenen Ordner
+            QUERY_FOLDER_COUNT = 0x4f       // CommandCode.QUERY_FOLDER_COUNT, 0x00, 0x00 
+            // Anzahl alle FAT Ordner, Unterordner auch versteckte und ohne Audiodateien
         }
 
     } // namespace mp3e
