@@ -21,11 +21,11 @@ namespace serial // mp3_class.ts
 
         // Playlist
         private readonly playlist: number[] // readonly immer 8 Elemente
-        public readonly playlist_length: number
+        //public readonly playlist_length: number
         public play_index: number = 0 // aktueller Titel in der Playlist
-        public edit_index: number = 0 // aktuelle Eingabezeile in der Playlist (KeyPad)
+        private edit_index: number = 0 // aktuelle Eingabezeile in der Playlist (KeyPad)
         private edit_string: string = ""
-        public readonly displaylist: string[]
+        private readonly displaylist: string[]
 
 
         constructor(rx: SerialPin, tx: SerialPin) {
@@ -35,10 +35,10 @@ namespace serial // mp3_class.ts
             basic.pause(100)
 
             this.playlist = [0, 0, 0, 0, 0, 0, 0, 0] // readonly immer 8 Elemente
-            this.playlist_length = this.playlist.length
+            //this.playlist_length = this.playlist.length
             this.displaylist = ["", "", "", "", "", "", "", ""]
 
-            control.inBackground(() => this.read_serial_background())
+            control.inBackground(() => this.serial_read_background())
 
             // im constructor keine Blöcke mit mp3. aufrufen!
         }
@@ -47,7 +47,7 @@ namespace serial // mp3_class.ts
 
         // ========== serial.readBuffer // control.inBackground
 
-        private read_serial_background() {
+        private serial_read_background() {
             while (true) {
                 // 1. Blockierend auf genau 1 Byte warten (verhindert auch gleich den CPU-Absturz!)
                 const start_buffer = serial.readBuffer(1)
@@ -342,6 +342,26 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                 mp3.ondisplay_eventhandler(this.edit_index, von, bis, this.edit_string)
             return this.edit_string
         }
+
+
+        public playlist_display(von: number, bis: number) {
+            if (mp3.ondisplay_eventhandler) {
+                for (let zeile = 0; zeile < this.playlist.length; zeile++) {
+                    const zahl = this.playlist[zeile].toString()// (mp3.playlist_ordner(zeile) * 1000 + mp3.playlist_titel(zeile)).toString() // 
+                    const text = ((zeile === this.play_index) ? "*" : " ")   // 1 Zeichen
+                        + zeile.toString()                                  // 1 Zeichen 0..7
+                        + ((zeile === this.edit_index) ? "*" : " ")          // 1 Zeichen
+                        + "     ".substr(0, 5 - zahl.length) + zahl         // 5 Zeichen = 8 Zeichen
+
+                    if (this.displaylist[zeile] !== text) {
+                        this.displaylist[zeile] = text
+                        mp3.ondisplay_eventhandler(zeile, von, bis, text)
+                    }
+                }
+            }
+        }
+
+
 
     } // export class mp3_class
 

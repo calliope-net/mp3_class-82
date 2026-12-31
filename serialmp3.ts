@@ -223,39 +223,31 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         //% block="wenn %command" weight=5
         export function has_response(command: e_response) {
             if (mp3)
-                if (command === e_response.RESPONSE)
-                    return mp3.response_codes.length > 0
+                if (command === e_response.RESPONSE) // testen, ob irgend ein Eintrag in der Liste response_codes ist
+                    return mp3.response_codes.length > 0 // ist true, bis die ganze Liste mit pop_response geleert wurde
                 else
-                    return mp3.has_response(command)
+                    return mp3.has_response(command) // bei normaler Response testen, ob dieser Eintrag vorhanden ist
             else
                 return false
         }
 
         //% group="Response" subcategory="MP3 Player" color=#000080
-        //% block="Antwort abholen %command" weight=4
-        export function pop_response(command: e_response) {
+        //% block="Antwort abholen %response_code" weight=4
+        export function pop_response(response_code: e_response) {
             if (mp3)
-                if (command === e_response.RESPONSE) { // hier wird der Code zurück gegeben und gelöscht, nicht der value
-                    let r = mp3.response_codes[0]
-                    let d = mp3.pop_response(r)
-                    return r << 16 | d
+                if (response_code === e_response.RESPONSE) { // hier werden 3 Byte (Code << 16 | Value) zurück gegeben und gelöscht
+                    let code = mp3.response_codes.length > 0 ? mp3.response_codes[0] : 0
+                    let value = mp3.pop_response(code)
+                    return code << 16 | value
                 } else
-                    return mp3.pop_response(command)
+                    return mp3.pop_response(response_code) // bei normaler Response Value (16 Bit) zurück geben
             else
                 return -1
         }
 
-        // group="Response" subcategory="MP3 Player" color=#000080
-        // block="response_codes" weight=3
-        //export function response_codes() {
-        //    return mp3.response_codes
-        //}
-
 
 
         // ========== group="Playlist" subcategory="MP3 Player" color=#000080
-
-
 
         //% group="Playlist" subcategory="MP3 Player" color=#000080
         //% block="Playlist löschen ab %ab" weight=9
@@ -272,10 +264,6 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         export function playlist_set(index: number, ordner: number, titel: number) {
             if (mp3)
                 mp3.playlist_set(index, ordner, titel)
-            //if (mp3 && index == -1)
-            //    index = mp3.edit_index
-            //if (mp3 && index >= 0 && index < mp3.playlist.length)
-            //    mp3.playlist[index] = ordner * 1000 + titel
         }
 
         //% group="Playlist" subcategory="MP3 Player" color=#000080
@@ -283,7 +271,9 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         //% von.min=0 von.max=15 von.defl=0 
         //% bis.min=0 bis.max=15 bis.defl=7
         export function playlist_display(von?: number, bis?: number) {
-            if (mp3 && ondisplay_eventhandler) {
+            if (mp3)
+                mp3.playlist_display(von, bis)
+            /* if (mp3 && ondisplay_eventhandler) {
 
                 for (let zeile = 0; zeile < mp3.playlist_length; zeile++) {
                     const zahl = (mp3.playlist_ordner(zeile) * 1000 + mp3.playlist_titel(zeile)).toString() // mp3.playlist[zeile].toString()
@@ -297,7 +287,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
                         ondisplay_eventhandler(zeile, von, bis, text)
                     }
                 }
-            }
+            } */
         }
 
         //% group="Playlist" subcategory="MP3 Player" color=#000080
@@ -305,9 +295,9 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         //% von.min=0 von.max=15 von.defl=8 
         //% bis.min=0 bis.max=15 bis.defl=15
         export function playlist_edit(zeichencode: number, von?: number, bis?: number) {
-            if (mp3) {
+            if (mp3)
                 return mp3.playlist_edit(zeichencode, von, bis)
-            } else
+            else
                 return ""
         }
 

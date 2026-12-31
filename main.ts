@@ -45,19 +45,19 @@ basic.forever(function () {
         basic.setLedColor(0x0000ff)
         serial.mp3.playlist_display()
     } else if (serial.mp3.has_response(serial.mp3.e_response.TrackFinished)) {
-        r = serial.mp3.pop_response(serial.mp3.e_response.TrackFinished)
+        r = serial.mp3.pop_response(serial.mp3.e_response.PLAY_TRACK)
         serial.advanced.plot25LED(0, Math.idiv(r, 1000))
         serial.advanced.plot25LED(1, r % 1000)
         basic.setLedColor(0xff0000)
         serial.mp3.playlist_display()
     } else if (serial.mp3.has_response(serial.mp3.e_response.TRACK_NOT_FOUND)) {
-        r = serial.mp3.pop_response(serial.mp3.e_response.TRACK_NOT_FOUND)
+        r = serial.mp3.pop_response(serial.mp3.e_response.PLAY_TRACK)
         basic.setLedColor(0xffff00)
     } else if (serial.mp3.has_response(serial.mp3.e_response.ModuleReady)) {
-        r = serial.mp3.pop_response(serial.mp3.e_response.ModuleReady)
+        r = serial.mp3.pop_response(serial.mp3.e_response.PLAY_TRACK)
         basic.showNumber(r)
     } else if (serial.mp3.has_response(serial.mp3.e_response.RESPONSE)) {
-        r = serial.mp3.pop_response(serial.mp3.e_response.RESPONSE)
+        r = serial.mp3.pop_response(serial.mp3.e_response.PLAY_TRACK)
         oled.log_text(serial.advanced.hex(r, "x"), 9)
     } else {
     	
