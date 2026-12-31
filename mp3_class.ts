@@ -276,6 +276,11 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             this.playlist[this.play_index] = value
         }
 
+        public playlist_edit_next() {
+            if (++this.edit_index >= this.playlist.length)
+                this.edit_index = 0
+        }
+
     } // export class mp3_class
 
 } // mp3_class.ts

@@ -1,3 +1,20 @@
+function keypad () {
+    key_code = serial.key.read()
+    zeichen = String.fromCharCode(key_code)
+    serial.advanced.comment(serial.advanced.serial_advanced_text("*=42 #=35 0=48 9=57"))
+    if (zeichen == "*") {
+        let eingabe = ""
+        if (eingabe.charAt(0) == "*") {
+        	
+        }
+    } else if (zeichen == "#") {
+    	
+    } else if (serial.advanced.between(key_code, 48, 57)) {
+    	
+    } else {
+        basic.pause(500)
+    }
+}
 serial.mp3.ondisplay_event(function (zeile, von, bis, text) {
     oled.write_text(zeile, von, bis, text)
 })
@@ -22,13 +39,15 @@ input.onButtonEvent(Button.A, input.buttonEventValue(ButtonEvent.Hold), function
 })
 input.onButtonEvent(Button.B, input.buttonEventValue(ButtonEvent.Hold), function () {
     basic.clearScreen()
-    serial.mp3.clear_playlist(0)
+    serial.mp3.playlist_clear(0)
     serial.mp3.set_playlist(0, 1, 11)
     serial.mp3.set_playlist(4, 4, 1)
     serial.mp3.set_playlist(2, 6, 4)
     serial.mp3.play(1, 4, serial.mp3.e_repeat.playlist)
 })
 let r = 0
+let zeichen = ""
+let key_code = 0
 let oled: serial.oled_class = null
 oled = serial.oled.oled_new(serial.oled.pages.y64, false, true)
 oled.write_text(7, 0, 15, serial.oled.serial_oled_text("mp3_class-82"), serial.oled.align.right)
@@ -40,13 +59,13 @@ basic.forever(function () {
         serial.advanced.plot25LED(3, Math.idiv(r, 1000))
         serial.advanced.plot25LED(4, r % 1000)
         basic.setLedColor(0x0000ff)
-        serial.mp3.display_playlist()
+        serial.mp3.playlist_display()
     } else if (serial.mp3.has_response(serial.mp3.e_response.TrackFinished)) {
         r = serial.mp3.pop_response(serial.mp3.e_response.TrackFinished)
         serial.advanced.plot25LED(0, Math.idiv(r, 1000))
         serial.advanced.plot25LED(1, r % 1000)
         basic.setLedColor(0xff0000)
-        serial.mp3.display_playlist()
+        serial.mp3.playlist_display()
     } else if (serial.mp3.has_response(serial.mp3.e_response.TRACK_NOT_FOUND)) {
         r = serial.mp3.pop_response(serial.mp3.e_response.TRACK_NOT_FOUND)
         basic.setLedColor(0xffff00)

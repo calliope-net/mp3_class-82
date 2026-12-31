@@ -25,7 +25,7 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
   */
         // ========== group="OLED 16x8|16x16 (I²C 0x3C|0x3D)" color="#007FFF" subcategory="OLED Display"
 
-        //% group="OLED 16x8|16x16 (I²C 0x3C|0x3D)" color="#007FFF" subcategory="OLED Display"
+        //% group="OLED 16x8|16x16 (I²C 0x3C|0x3D)" color="#007FFF" subcategory="Display Keypad"
         //% block="OLED Display %pages || invert %invert drehen %flip %i2c" weight=9
         //% invert.shadow="toggleOnOff"
         //% flip.shadow="toggleOnOff"
@@ -85,7 +85,7 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
 
         // ========== group="OLED 16x8|16x16 (I²C 0x3C|0x3D)" color="#007FFF" subcategory="OLED Display"
 
-        //% group="OLED 16x8|16x16 (I²C 0x3C|0x3D)" color="#007FFF" subcategory="OLED Display"
+        //% group="OLED 16x8|16x16 (I²C 0x3C|0x3D)" color="#007FFF" subcategory="Display Keypad"
         //% block="Display %oled löschen || Zeilen von %from_page bis %to_page" weight=8
         //% from_page.min=0 from_page.max=15 from_page.defl=0
         //% to_page.min=0 to_page.max=15 to_page.defl=15
@@ -104,7 +104,7 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
 
         // ========== group="Text" color="#007FFF" subcategory="OLED Display"
 
-        //% group="Text" color="#007FFF" subcategory="OLED Display"
+        //% group="Text" color="#007FFF" subcategory="Display Keypad"
         //% block="Text %oled Zeile %row von %col bis %end %value || %align" weight=7
         //% row.min=0 row.max=15 col.min=0 col.max=15 end.min=0 end.max=15 end.defl=15
         //% value.shadow=serial_oled_text
@@ -159,7 +159,7 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
             }
         }
 
-        //% group="Text" color="#007FFF" subcategory="OLED Display"
+        //% group="Text" color="#007FFF" subcategory="Display Keypad"
         //% block="Log %oled Text %value || von %col bis %end" weight=6
         //% col.min=0 col.max=15 col.defl=0 end.min=0 end.max=15 end.defl=15
         //% value.shadow=serial_oled_text
@@ -227,7 +227,7 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
         }
 
         //% blockId=serial_oled_text
-        //% group="Text" color="#007FFF" subcategory="OLED Display" blockHidden=true
+        //% group="Text" color="#007FFF" subcategory="Display Keypad" blockHidden=true
         //% block="%s"
         export function serial_oled_text(s: string): string { return s }
     }

@@ -260,7 +260,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         //% group="Playlist" subcategory="MP3 Player" color=#000080
         //% block="Playlist löschen ab %ab" weight=9
         //% ab.min=0 ab.max=7 ab.defl=0
-        export function clear_playlist(ab: number) {
+        export function playlist_clear(ab: number) {
             if (mp3)
                 mp3.playlist_clear(ab)
         }
@@ -276,7 +276,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
 
         //% group="Playlist" subcategory="MP3 Player" color=#000080
         //% block="Display Playlist" weight=6
-        export function display_playlist() {
+        export function playlist_display() {
             if (mp3 && ondisplay_eventhandler) {
 
                 for (let zeile = 0; zeile < mp3.playlist.length; zeile++) {
@@ -300,6 +300,9 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         export function ondisplay_event(cb: (zeile: number, von: number, bis: number, text: string) => void) {
             ondisplay_eventhandler = cb
         }
+
+
+
 
         // group="Playlist" subcategory="MP3 Player" color=#000080
         // block="Playlist[]" weight=2

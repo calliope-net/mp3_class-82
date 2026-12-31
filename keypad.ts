@@ -1,4 +1,4 @@
-// Gib deinen Code hier ein
+
 namespace serial // keypad.ts
 /*
 
@@ -18,11 +18,12 @@ namespace serial // keypad.ts
 
         let key: key_class = null
 
+        // Initialisierung
         function key_new(i2c = 0x4B) {
             key = new key_class(i2c)
         }
 
-        //% group="Qwiic Keypad 12 Tasten (I²C: 0x4B)" subcategory="Keypad" color=#BF007F
+        //% group="Qwiic Keypad 12 Tasten (I²C: 0x4B)" subcategory="Display Keypad" color=#BF007F
         //% block="Keypad angeschlossen" weight=8
         export function connected() {
             if (!key)
@@ -30,7 +31,7 @@ namespace serial // keypad.ts
             return key.connected()
         }
 
-        //% group="Qwiic Keypad 12 Tasten (I²C: 0x4B)" subcategory="Keypad" color=#BF007F
+        //% group="Qwiic Keypad 12 Tasten (I²C: 0x4B)" subcategory="Display Keypad" color=#BF007F
         //% block="Keypad Zeichencode" weight=6
         export function read() {
             if (!key)
@@ -38,7 +39,12 @@ namespace serial // keypad.ts
             return key.read()
         }
 
-    }
+    } // export namespace key
+
+    // ! namespace serial !
+
+
+    // ========== key_class
 
     export class key_class {
         private readonly i2c: number
@@ -74,5 +80,6 @@ namespace serial // keypad.ts
         }
 
 
-    } // key_class
-} // keypad.ts
+    } // export class key_class
+
+} // namespace serial // keypad.ts
