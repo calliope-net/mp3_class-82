@@ -35,7 +35,8 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         export function connect(rx: SerialPin, tx: SerialPin): void {
             mp3 = new mp3_class(rx, tx)
             run_command(e_command.RESET)    // Block
-            mp3.send_command(YX5300.unmute())
+            //mp3.send_command(YX5300.unmute())
+            mp3.serial_write(e_commandcode.MUTE, 0, 0) // 0=unmute
             set_volume(30)                  // Block
         }
 
@@ -43,9 +44,10 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         //% block="Lautstärke %volume" weight=6
         //% volume.min=0 volume.max=30 volume.defl=20
         export function set_volume(volume: number): void {
-            if (mp3 && volume >= 0 && volume <= 30) {
-                mp3.volume = volume
-                mp3.send_command(YX5300.setVolume(volume))
+            if (mp3 ) { //&& volume >= 0 && volume <= 30
+                mp3.volume = Math.min(Math.max(volume, 0), 30)
+                //mp3.send_command(YX5300.setVolume(volume))
+                mp3.serial_write(e_commandcode.SET_VOLUME, 0, mp3.volume)
             }
         }
 
@@ -157,30 +159,38 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
                         break
                     case e_command.PAUSE:
                         mp3.play_status = 2
-                        mp3.send_command(YX5300.pause())
+                        //mp3.send_command(YX5300.pause())
+                        mp3.serial_write(e_commandcode.PAUSE,0,0)
                         break
                     case e_command.RESUME:
                         mp3.play_status = 1
-                        mp3.send_command(YX5300.resume())
+                        //mp3.send_command(YX5300.resume())
+                        mp3.serial_write(e_commandcode.RESUME, 0, 0)
                         break
                     case e_command.STOP:
                         mp3.play_status = 0 // 0 Stopped, 1 Playing, 2 Paused
-                        mp3.send_command(YX5300.stop())
+                        //mp3.send_command(YX5300.stop())
+                        mp3.serial_write(e_commandcode.STOP, 0, 0)
                         break
                     case e_command.MUTE:
-                        mp3.send_command(YX5300.mute())
+                        //mp3.send_command(YX5300.mute())
+                        mp3.serial_write(e_commandcode.MUTE, 0, 1)
                         break
                     case e_command.UNMUTE:
-                        mp3.send_command(YX5300.unmute())
+                        //mp3.send_command(YX5300.unmute())
+                        mp3.serial_write(e_commandcode.MUTE, 0, 0)
                         break
 
                     case e_command.RANDOM:
-                        mp3.send_command(YX5300.playRandom()) // ergänzt
+                        //mp3.send_command(YX5300.playRandom()) // ergänzt
+                        mp3.serial_write(e_commandcode.PLAY_RANDOM, 0, 0)
                         break
                     case e_command.RESET:
-                        mp3.send_command(YX5300.reset()) // ergänzt
+                        //mp3.send_command(YX5300.reset()) // ergänzt
+                        mp3.serial_write(e_commandcode.RESET, 0, 0)
                         basic.pause(800)
-                        mp3.send_command(YX5300.selectDeviceTfCard())
+                        //mp3.send_command(YX5300.selectDeviceTfCard())
+                        mp3.serial_write(e_commandcode.SELECT_DEVICE, 0, 2)
                         basic.pause(200)
                         break
                 } // switch
@@ -314,6 +324,33 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             RESPONSE = 0
         }
 
+        export const enum e_commandcode {
+            //PLAY_NEXT_TRACK = 0x01, // 0x01 bis 0x19: Reine Steuerbefehle (Play, Pause, Lautstärke, Ordner wählen usw.).
+            //PLAY_PREV_TRACK = 0x02,
+            PLAY_TRACK = 0x03,
+            INCREASE_VOLUME = 0x04,
+            DECREASE_VOLUME = 0x05,
+            SET_VOLUME = 0x06,
+            REPEAT_TRACK = 0x08,
+            SELECT_DEVICE = 0x09,
+            RESET = 0x0c,
+            RESUME = 0x0d,
+            PAUSE = 0x0e,
+            PLAY_TRACK_FROM_FOLDER = 0x0f,
+            STOP = 0x16,
+            REPEAT_FOLDER = 0x17,
+            PLAY_RANDOM = 0x18,
+            REPEAT_CURRENT_TRACK = 0x19,
+            MUTE = 0x1a,
+
+            // QUERY bedeutet - es kommt eine Response • 0x41 bis 0x4F: Reine Abfragen (Queries wie 0x48, 0x4C, 0x4E).
+            QUERY_STATUS = 0x42,
+            QUERY_VOLUME = 0x43,
+            QUERY_TOTAL_TRACK_COUNT = 0x48, // liefert die Gesamtanzahl aller abspielbaren Audiodateien (MP3/WAV) auf der gesamten SD-Karte zurück.
+            QUERY_TRACK = 0x4c,             // aktuellen Titel abfragen, globaler FAT-Dateiindex auf der gesamten SD Karte, nicht im Ordner
+            QUERY_FOLDER_TRACK_COUNT = 0x4e,// Anzahl der Titel in dem als Parameter übergebenen Ordner
+            QUERY_FOLDER_COUNT = 0x4f       // alle FAT Ordner, Unterordner auch versteckte
+        }
 
         // ==========  YX5300 asynchronous serial port control commands
 
@@ -321,7 +358,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             export const REQUIRED_PAUSE_BETWEEN_COMMANDS_MILLIS = 300
             export const MAX_TRACKS_PER_FOLDER = 255
 
-            const enum CommandCode {
+             const enum CommandCode {
                 //PLAY_NEXT_TRACK = 0x01, // 0x01 bis 0x19: Reine Steuerbefehle (Play, Pause, Lautstärke, Ordner wählen usw.).
                 //PLAY_PREV_TRACK = 0x02,
                 PLAY_TRACK = 0x03,
@@ -402,106 +439,106 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             //export function previous(): Buffer {
             //    return composeSerialCommand(CommandCode.PLAY_PREV_TRACK, 0x00, 0x00)
             //}
-
-            export function playTrack(track: number): Buffer {
-                return composeSerialCommand(CommandCode.PLAY_TRACK, 0x00, track)
-            }
-
-            export function increaseVolume(): Buffer {
-                return composeSerialCommand(CommandCode.INCREASE_VOLUME, 0x00, 0x00)
-            }
-
-            export function decreaseVolume(): Buffer {
-                return composeSerialCommand(CommandCode.DECREASE_VOLUME, 0x00, 0x00)
-            }
-
-            export function setVolume(volume: number): Buffer {
-                const clippedVolume = Math.min(Math.max(volume, 0), 30)
-                return composeSerialCommand(CommandCode.SET_VOLUME, 0x00, clippedVolume)
-            }
-
-            export function repeatTrack(track: number): Buffer {
-                return composeSerialCommand(CommandCode.REPEAT_TRACK, 0x00, track)
-            }
-
-            export function selectDeviceTfCard(): Buffer {
-                return composeSerialCommand(CommandCode.SELECT_DEVICE, 0x00, 0x02)
-            }
-
-            // RESET
-            export function reset(): Buffer {
-                return composeSerialCommand(CommandCode.RESET, 0x00, 0x00)
-            }
-
-
-
-            export function resume(): Buffer {
-                return composeSerialCommand(CommandCode.RESUME, 0x00, 0x00)
-            }
-
-            export function pause(): Buffer {
-                return composeSerialCommand(CommandCode.PAUSE, 0x00, 0x00)
-            }
-
-            export function playTrackFromFolder(track: number, folder: number): Buffer {
-                return composeSerialCommand(CommandCode.PLAY_TRACK_FROM_FOLDER, folder, track)
-            }
-
-            // QUERY bedeutet - es kommt eine Response mit dem CommandCode
-            export function queryStatus(): Buffer {
-                return composeSerialCommand(CommandCode.QUERY_STATUS, 0x00, 0x00)
-            }
-
-            export function queryVolume(): Buffer {
-                return composeSerialCommand(CommandCode.QUERY_VOLUME, 0x00, 0x00)
-            }
-
-            export function queryTotalTrackCount(): Buffer {
-                return composeSerialCommand(CommandCode.QUERY_TOTAL_TRACK_COUNT, 0x00, 0x00) // neu
-            }
-
-            export function queryTrack(): Buffer {
-                return composeSerialCommand(CommandCode.QUERY_TRACK, 0x00, 0x00)
-            }
-
-            export function queryFolderTrackCount(folder: number): Buffer {
-                return composeSerialCommand(CommandCode.QUERY_FOLDER_TRACK_COUNT, 0x00, folder)
-            }
-
-            export function queryFolderCount(): Buffer {
-                return composeSerialCommand(CommandCode.QUERY_FOLDER_COUNT, 0x00, 0x00)
-            }
-            // QUERY bedeutet - es kommt eine Response mit dem CommandCode
-
-
-            export function stop(): Buffer {
-                return composeSerialCommand(CommandCode.STOP, 0x00, 0x00)
-            }
-
-            export function repeatFolder(folder: number): Buffer {
-                return composeSerialCommand(CommandCode.REPEAT_FOLDER, folder, 0x02)
-            }
-
-            export function playRandom(): Buffer {
-                return composeSerialCommand(CommandCode.PLAY_RANDOM, 0x00, 0x00)
-            }
-
-            export function enableRepeatModeForCurrentTrack(): Buffer {
-                return composeSerialCommand(CommandCode.REPEAT_CURRENT_TRACK, 0x00, 0x00)
-            }
-
-            function disableRepeatMode(): Buffer {
-                return composeSerialCommand(CommandCode.REPEAT_CURRENT_TRACK, 0x00, 0x01)
-            }
-
-            export function mute(): Buffer {
-                return composeSerialCommand(CommandCode.MUTE, 0x00, 0x01)
-            }
-
-            export function unmute(): Buffer {
-                return composeSerialCommand(CommandCode.MUTE, 0x00, 0x00)
-            }
-
+            /* 
+                        export function playTrack(track: number): Buffer {
+                            return composeSerialCommand(CommandCode.PLAY_TRACK, 0x00, track)
+                        }
+            
+                        export function increaseVolume(): Buffer {
+                            return composeSerialCommand(CommandCode.INCREASE_VOLUME, 0x00, 0x00)
+                        }
+            
+                        export function decreaseVolume(): Buffer {
+                            return composeSerialCommand(CommandCode.DECREASE_VOLUME, 0x00, 0x00)
+                        }
+            
+                        export function setVolume(volume: number): Buffer {
+                            const clippedVolume = Math.min(Math.max(volume, 0), 30)
+                            return composeSerialCommand(CommandCode.SET_VOLUME, 0x00, clippedVolume)
+                        }
+            
+                        export function repeatTrack(track: number): Buffer {
+                            return composeSerialCommand(CommandCode.REPEAT_TRACK, 0x00, track)
+                        }
+            
+                        export function selectDeviceTfCard(): Buffer {
+                            return composeSerialCommand(CommandCode.SELECT_DEVICE, 0x00, 0x02)
+                        }
+            
+                        // RESET
+                        export function reset(): Buffer {
+                            return composeSerialCommand(CommandCode.RESET, 0x00, 0x00)
+                        }
+            
+            
+            
+                        export function resume(): Buffer {
+                            return composeSerialCommand(CommandCode.RESUME, 0x00, 0x00)
+                        }
+            
+                        export function pause(): Buffer {
+                            return composeSerialCommand(CommandCode.PAUSE, 0x00, 0x00)
+                        }
+            
+                        export function playTrackFromFolder(track: number, folder: number): Buffer {
+                            return composeSerialCommand(CommandCode.PLAY_TRACK_FROM_FOLDER, folder, track)
+                        }
+            
+                        // QUERY bedeutet - es kommt eine Response mit dem CommandCode
+                        export function queryStatus(): Buffer {
+                            return composeSerialCommand(CommandCode.QUERY_STATUS, 0x00, 0x00)
+                        }
+            
+                        export function queryVolume(): Buffer {
+                            return composeSerialCommand(CommandCode.QUERY_VOLUME, 0x00, 0x00)
+                        }
+            
+                        export function queryTotalTrackCount(): Buffer {
+                            return composeSerialCommand(CommandCode.QUERY_TOTAL_TRACK_COUNT, 0x00, 0x00) // neu
+                        }
+            
+                        export function queryTrack(): Buffer {
+                            return composeSerialCommand(CommandCode.QUERY_TRACK, 0x00, 0x00)
+                        }
+            
+                        export function queryFolderTrackCount(folder: number): Buffer {
+                            return composeSerialCommand(CommandCode.QUERY_FOLDER_TRACK_COUNT, 0x00, folder)
+                        }
+            
+                        export function queryFolderCount(): Buffer {
+                            return composeSerialCommand(CommandCode.QUERY_FOLDER_COUNT, 0x00, 0x00)
+                        }
+                        // QUERY bedeutet - es kommt eine Response mit dem CommandCode
+            
+            
+                        export function stop(): Buffer {
+                            return composeSerialCommand(CommandCode.STOP, 0x00, 0x00)
+                        }
+            
+                        export function repeatFolder(folder: number): Buffer {
+                            return composeSerialCommand(CommandCode.REPEAT_FOLDER, folder, 0x02)
+                        }
+            
+                        export function playRandom(): Buffer {
+                            return composeSerialCommand(CommandCode.PLAY_RANDOM, 0x00, 0x00)
+                        }
+            
+                        export function enableRepeatModeForCurrentTrack(): Buffer {
+                            return composeSerialCommand(CommandCode.REPEAT_CURRENT_TRACK, 0x00, 0x00)
+                        }
+            
+                        function disableRepeatMode(): Buffer {
+                            return composeSerialCommand(CommandCode.REPEAT_CURRENT_TRACK, 0x00, 0x01)
+                        }
+            
+                        export function mute(): Buffer {
+                            return composeSerialCommand(CommandCode.MUTE, 0x00, 0x01)
+                        }
+            
+                        export function unmute(): Buffer {
+                            return composeSerialCommand(CommandCode.MUTE, 0x00, 0x00)
+                        }
+             */
             /* export function decodeResponseBuffer(response: Buffer): Response {
                 if (response.length != 10)
                     return { type: ResponseType.RESPONSE_INVALID }

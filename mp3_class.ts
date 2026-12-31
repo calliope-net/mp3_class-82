@@ -15,6 +15,7 @@ namespace serial // mp3_class.ts
         public max_tracks_in_folder: number = mp3.YX5300.MAX_TRACKS_PER_FOLDER // max bei PLAY_NEXT_TRACK; bei TrackNotFound auf q_track gesetzt und bei playMp3TrackFromFolder auf 255
         private previous_track_completed_response: number = -1 // verhindert doppelte TrackCompleted Response vom MP3 Modul
 
+
         // Array für letzte 8 Response Code und Daten vom mp3 Modul
         private response_codes: mp3.e_response[] = []
         private response_values: number[] = []
@@ -27,6 +28,7 @@ namespace serial // mp3_class.ts
         private edit_string: string = ""
         private readonly displaylist: string[]
 
+        private readonly commandBuffer: Buffer = null
 
         constructor(rx: SerialPin, tx: SerialPin) {
             serial.redirect(rx, tx, BaudRate.BaudRate9600)
@@ -34,9 +36,17 @@ namespace serial // mp3_class.ts
             //serial.setRxBufferSize(32)
             basic.pause(100)
 
+
             this.playlist = [0, 0, 0, 0, 0, 0, 0, 0] // readonly immer 8 Elemente
             //this.playlist_length = this.playlist.length
             this.displaylist = ["", "", "", "", "", "", "", ""]
+
+            this.commandBuffer = Buffer.create(8)
+            this.commandBuffer[0] = 0x7e
+            this.commandBuffer[1] = 0xff
+            this.commandBuffer[2] = 0x06
+            this.commandBuffer[4] = 0x00
+            this.commandBuffer[7] = 0xef
 
             control.inBackground(() => this.serial_read_background())
 
@@ -127,74 +137,16 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             } // while (true)
         }
 
-        // aufgerufen von read_serial_background
-        /*  private handle_response(response_type: mp3.YX5300.ResponseType, daten_high: number, daten_low: number) {
-             const payload = (daten_high << 8) | daten_low
- 
-             switch (response_type) {
-                 case mp3.YX5300.ResponseType.TRACK_NOT_FOUND:
-                     this.play_status = 0 // 0 Stopped, 1 Playing, 2 Paused
-                     if (this.max_tracks_in_folder > this.track) // this.track NOT_FOUND
-                         this.max_tracks_in_folder = this.track
-                     if (this.repeat_mode === mp3.e_repeat.wiederholen) { // am Ende wiederholen ab 1. Titel
-                         this.track = 1
-                         this.play_track()
-                     }
-                     break
-                 case mp3.YX5300.ResponseType.TRACK_COMPLETED:
-                     // At end of playback we receive up to two TRACK_COMPLETED events.
-                     // We use the 1st TRACK_COMPLETED event to notify playback as complete
-                     // or to advance folder play. A following 2nd event with same playload is ignored
-                     if (this.previous_track_completed_response !== payload) {
-                         if (mp3.mp3_onTrackCompletedEventHandler)
-                             mp3.mp3_onTrackCompletedEventHandler(this.folder, this.track) // Event auslösen wenn abonniert
-                         this.play_status = 0 // 0 Stopped, 1 Playing, 2 Pause
-                         if (this.repeat_mode === mp3.e_repeat.folder) {
-                             this.track++                            // hier wird der Titel track+1 gestartet
-                             this.play_track()
-                         } else if (this.playlist && this.repeat_mode === mp3.e_repeat.playlist && this.playlist.length > ++this.play_index) {
-                             this.folder = Math.idiv(this.playlist[this.play_index], 1000)   // 0 xx___ Ordner bis 99
-                             this.track = this.playlist[this.play_index] % 1000              // 1 __xxx Track bis 255
-                             this.play_track()                       // hier wird der nächste Titel in der Playlist gestartet
-                         }
-                         this.previous_track_completed_response = payload
-                     }
-                     break
-                 case mp3.YX5300.ResponseType.INIT:
-                     this.sdcard_ready = daten_low
-                     break
- 
-                 // QUERY bedeutet - es kommt eine Response mit dem CommandCode
-                 case mp3.YX5300.ResponseType.QUERY_STATUS:
-                     // The data high bytes contains the file store (TF/SD Karte is 2). 0 kein Medium, 1 USB-Stick, 2 SD/TF Karte, 0x10 Sleep-Modus
-                     // The data low byte contains the playback status: stopped=0, playing=1, paused=2.
-                     this.play_status = daten_low // 0 Stopped, 1 Playing, 2 Paused // response.payload & 0xFF
-                     break
-                 case mp3.YX5300.ResponseType.QUERY_VOLUME:
-                     this.query_VOLUME = daten_low
-                     break
-                 case mp3.YX5300.ResponseType.QUERY_TOTAL_TRACK_COUNT:
-                     this.query_TOTAL_TRACK_COUNT = payload
-                     break
-                 case mp3.YX5300.ResponseType.QUERY_TRACK:
-                     this.query_TRACK = payload
-                     break
-                 case mp3.YX5300.ResponseType.QUERY_FOLDER_TRACK_COUNT:
-                     this.query_FOLDER_TRACK_COUNT = payload
-                     break
-                 case mp3.YX5300.ResponseType.QUERY_FOLDER_COUNT:
-                     this.query_FOLDER_COUNT = payload
-                     break
-             } // switch
-         } */
 
         public play_track(): void {
             this.previous_track_completed_response = -1
             if (this.folder > 0 && this.folder <= 99 && this.track > 0 && this.track <= 255) {
 
-                this.send_command(mp3.YX5300.playTrackFromFolder(this.track, this.folder)) // Start 1 Titel abspielen
+                //this.send_command(mp3.YX5300.playTrackFromFolder(this.track, this.folder)) // Start 1 Titel abspielen
+                this.serial_write(mp3.e_commandcode.PLAY_TRACK_FROM_FOLDER, this.folder, this.track) // Reihenfolge: folder, track
                 if (this.repeat_mode === mp3.e_repeat.wiederholen)
-                    this.send_command(mp3.YX5300.enableRepeatModeForCurrentTrack()) // RepeatMode aktivieren (den selben Titel wiederholen)
+                    //this.send_command(mp3.YX5300.enableRepeatModeForCurrentTrack()) // RepeatMode aktivieren (den selben Titel wiederholen)
+                    this.serial_write(mp3.e_commandcode.REPEAT_CURRENT_TRACK, 0, 0)
                 else if (this.repeat_mode === mp3.e_repeat.folder)
                     this.playlist_append(this.folder * 1000 + this.track)
 
@@ -207,10 +159,38 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
 
         // ========== serial.writeBuffer
 
+
+
+        public serial_write(command: mp3.e_commandcode, dataHigh: number, dataLow: number) {
+            /* if (!commandBuffer) {
+                commandBuffer = Buffer.create(8) // pins.createBuffer(8)
+                commandBuffer[0] = 0x7e // commandBuffer.setNumber(NumberFormat.UInt8LE, 0, 0x7e)
+                commandBuffer[1] = 0xff // commandBuffer.setNumber(NumberFormat.UInt8LE, 1, 0xff)
+                commandBuffer[2] = 0x06 // commandBuffer.setNumber(NumberFormat.UInt8LE, 2, 0x06)
+                commandBuffer[4] = 0x00 // commandBuffer.setNumber(NumberFormat.UInt8LE, 4, 0x00)
+                commandBuffer[7] = 0xef // commandBuffer.setNumber(NumberFormat.UInt8LE, 7, 0xef)
+            } */
+            this.commandBuffer[3] = command // commandBuffer.setNumber(NumberFormat.UInt8LE, 3, command)
+            this.commandBuffer[5] = dataHigh // commandBuffer.setNumber(NumberFormat.UInt8LE, 5, dataHigh)
+            this.commandBuffer[6] = dataLow // commandBuffer.setNumber(NumberFormat.UInt8LE, 6, dataLow)
+            //return this.commandBuffer
+
+            serial.writeBuffer(this.commandBuffer)
+            basic.pause(mp3.YX5300.REQUIRED_PAUSE_BETWEEN_COMMANDS_MILLIS)
+        }
+
+
         public send_command(command: Buffer): void {
             serial.writeBuffer(command)
             basic.pause(mp3.YX5300.REQUIRED_PAUSE_BETWEEN_COMMANDS_MILLIS)
         }
+
+
+
+
+
+
+
 
 
         // ========== this.response_codes
@@ -268,7 +248,6 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             for (let i = 0; i < this.playlist.length; i++)
                 if (this.playlist[i])
                     return false
-            //this.play_index = 0
             return true
         }
 
@@ -294,7 +273,6 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                 return false
         }
 
-
         private playlist_append(value: number): void { // schreibt in die erste freie Stelle
             for (let i = 0; i < this.playlist.length; i++)
                 if (!this.playlist[i]) {
@@ -314,7 +292,6 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             if (++this.edit_index >= this.playlist.length) // nächste Zeile oder Anfang
                 this.edit_index = 0
         }
-
 
         public playlist_edit(zeichencode: number, von = 8, bis = 15) {
             // *=42 #=35 0=48 9=57
@@ -350,7 +327,6 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                 mp3.ondisplay_eventhandler(this.edit_index, von, bis, this.edit_string)
             return this.edit_string
         }
-
 
         public playlist_display(von: number, bis: number) {
             if (mp3.ondisplay_eventhandler) {
