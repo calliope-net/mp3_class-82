@@ -46,11 +46,6 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         //% volume.min=0 volume.max=30 volume.defl=20
         export function set_volume(volume: number): void {
             if (mp3) mp3.set_volume(volume)
-            /* if (mp3) { //&& volume >= 0 && volume <= 30
-                mp3.volume = Math.min(Math.max(volume, 0), mp3.MAX_VOLUME)
-                //mp3.send_command(YX5300.setVolume(volume))
-                mp3.serial_write(e_command.SET_VOLUME, 0, mp3.volume)
-            } */
         }
 
         export const enum e_status {
@@ -106,7 +101,8 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         //% ordner.min=1 ordner.max=99 ordner.defl=1 titel.min=1 titel.max=255 titel.defl=1
         //% e_mp3_repeat.defl=eMp3Repeat.einmal
         export function play(ordner: number, titel: number, repeat = e_repeat.einmal): void {
-            if (mp3) {
+            if (mp3) mp3.play(ordner, titel, repeat)
+            /* if (mp3) {
                 if (repeat === e_repeat.playlist) {
                     if (mp3.playlist_empty())   // nur wenn leer, die Parameter rein schreiben
                         mp3.playlist_set(0, ordner, titel) //mp3.playlist[0] = ordner * 1000 + titel
@@ -126,7 +122,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
                 mp3.max_tracks_in_folder = mp3.MAX_TRACKS_PER_FOLDER
 
                 mp3.play_track() // nur bei e_repeat.folder werden alle Titel angehängt
-            }
+            } */
         }
 
         //% group="MP3 Kommandos" subcategory="MP3 Player" color=#000080
@@ -326,38 +322,38 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             //% block="irgend eine Response"
             RESPONSE = 0
         }
-/* 
-        export const enum e_command {
-            // 0x01 bis 0x19: Reine Steuerbefehle (Play, Pause, Lautstärke, Ordner wählen usw.).
-            //PLAY_NEXT_TRACK = 0x01, // CommandCode.PLAY_TRACK, 0x00, track
-            //PLAY_PREV_TRACK = 0x02,   //CommandCode.PLAY_PREV_TRACK, 0x00, 0x00
-            PLAY_TRACK = 0x03,	// CommandCode.PLAY_TRACK, 0x00, track
-            INCREASE_VOLUME = 0x04,	// CommandCode.INCREASE_VOLUME, 0x00, 0x00
-            DECREASE_VOLUME = 0x05,	// CommandCode.DECREASE_VOLUME, 0x00, 0x00
-            SET_VOLUME = 0x06,	// CommandCode.SET_VOLUME, 0x00, clippedVolume
-            REPEAT_TRACK = 0x08,	// CommandCode.REPEAT_TRACK, 0x00, track
-            SELECT_DEVICE = 0x09,	// CommandCode.SELECT_DEVICE, 0x00, 0x02
-            RESET = 0x0c,	// CommandCode.RESET, 0x00, 0x00
-            RESUME = 0x0d,	// CommandCode.RESUME, 0x00, 0x00
-            PAUSE = 0x0e,	// CommandCode.PAUSE, 0x00, 0x00
-            PLAY_TRACK_FROM_FOLDER = 0x0f,	// CommandCode.PLAY_TRACK_FROM_FOLDER, folder, track
-            STOP = 0x16,	// CommandCode.STOP, 0x00, 0x00
-            REPEAT_FOLDER = 0x17,	// CommandCode.REPEAT_FOLDER, folder, 0x02
-            PLAY_RANDOM = 0x18,	// CommandCode.PLAY_RANDOM, 0x00, 0x00
-            REPEAT_CURRENT_TRACK = 0x19,	// CommandCode.REPEAT_CURRENT_TRACK, 0x00, 0x00 enableRepeatModeForCurrentTrack
-           //CommandCode.REPEAT_CURRENT_TRACK, 0x00, 0x01 CommandCode.REPEAT_CURRENT_TRACK, 0x00, 0x01
-            MUTE = 0x1a,	// CommandCode.MUTE, 0x00, 0x01 mute
-            // CommandCode.MUTE, 0x00, 0x00 unmute
-
-            // QUERY bedeutet - es kommt eine Response • 0x41 bis 0x4F: Reine Abfragen (Queries wie 0x48, 0x4C, 0x4E).
-            QUERY_STATUS = 0x42,//CommandCode.QUERY_STATUS, 0x00, 0x00
-            QUERY_VOLUME = 0x43,//CommandCode.QUERY_VOLUME, 0x00, 0x00
-            QUERY_TOTAL_TRACK_COUNT = 0x48, //CommandCode.QUERY_TOTAL_TRACK_COUNT, 0x00, 0x00 // liefert die Gesamtanzahl aller abspielbaren Audiodateien (MP3/WAV) auf der gesamten SD-Karte zurück.
-            QUERY_TRACK = 0x4c,             // CommandCode.QUERY_TRACK, 0x00, 0x00 // aktuellen Titel abfragen, globaler FAT-Dateiindex auf der gesamten SD Karte, nicht im Ordner
-            QUERY_FOLDER_TRACK_COUNT = 0x4e,// CommandCode.QUERY_FOLDER_TRACK_COUNT, 0x00, folder // Anzahl der Titel in dem als Parameter übergebenen Ordner
-            QUERY_FOLDER_COUNT = 0x4f       // CommandCode.QUERY_FOLDER_COUNT, 0x00, 0x00 // alle FAT Ordner, Unterordner auch versteckte
-        }
- */
+        /* 
+                export const enum e_command {
+                    // 0x01 bis 0x19: Reine Steuerbefehle (Play, Pause, Lautstärke, Ordner wählen usw.).
+                    //PLAY_NEXT_TRACK = 0x01, // CommandCode.PLAY_TRACK, 0x00, track
+                    //PLAY_PREV_TRACK = 0x02,   //CommandCode.PLAY_PREV_TRACK, 0x00, 0x00
+                    PLAY_TRACK = 0x03,	// CommandCode.PLAY_TRACK, 0x00, track
+                    INCREASE_VOLUME = 0x04,	// CommandCode.INCREASE_VOLUME, 0x00, 0x00
+                    DECREASE_VOLUME = 0x05,	// CommandCode.DECREASE_VOLUME, 0x00, 0x00
+                    SET_VOLUME = 0x06,	// CommandCode.SET_VOLUME, 0x00, clippedVolume
+                    REPEAT_TRACK = 0x08,	// CommandCode.REPEAT_TRACK, 0x00, track
+                    SELECT_DEVICE = 0x09,	// CommandCode.SELECT_DEVICE, 0x00, 0x02
+                    RESET = 0x0c,	// CommandCode.RESET, 0x00, 0x00
+                    RESUME = 0x0d,	// CommandCode.RESUME, 0x00, 0x00
+                    PAUSE = 0x0e,	// CommandCode.PAUSE, 0x00, 0x00
+                    PLAY_TRACK_FROM_FOLDER = 0x0f,	// CommandCode.PLAY_TRACK_FROM_FOLDER, folder, track
+                    STOP = 0x16,	// CommandCode.STOP, 0x00, 0x00
+                    REPEAT_FOLDER = 0x17,	// CommandCode.REPEAT_FOLDER, folder, 0x02
+                    PLAY_RANDOM = 0x18,	// CommandCode.PLAY_RANDOM, 0x00, 0x00
+                    REPEAT_CURRENT_TRACK = 0x19,	// CommandCode.REPEAT_CURRENT_TRACK, 0x00, 0x00 enableRepeatModeForCurrentTrack
+                   //CommandCode.REPEAT_CURRENT_TRACK, 0x00, 0x01 CommandCode.REPEAT_CURRENT_TRACK, 0x00, 0x01
+                    MUTE = 0x1a,	// CommandCode.MUTE, 0x00, 0x01 mute
+                    // CommandCode.MUTE, 0x00, 0x00 unmute
+        
+                    // QUERY bedeutet - es kommt eine Response • 0x41 bis 0x4F: Reine Abfragen (Queries wie 0x48, 0x4C, 0x4E).
+                    QUERY_STATUS = 0x42,//CommandCode.QUERY_STATUS, 0x00, 0x00
+                    QUERY_VOLUME = 0x43,//CommandCode.QUERY_VOLUME, 0x00, 0x00
+                    QUERY_TOTAL_TRACK_COUNT = 0x48, //CommandCode.QUERY_TOTAL_TRACK_COUNT, 0x00, 0x00 // liefert die Gesamtanzahl aller abspielbaren Audiodateien (MP3/WAV) auf der gesamten SD-Karte zurück.
+                    QUERY_TRACK = 0x4c,             // CommandCode.QUERY_TRACK, 0x00, 0x00 // aktuellen Titel abfragen, globaler FAT-Dateiindex auf der gesamten SD Karte, nicht im Ordner
+                    QUERY_FOLDER_TRACK_COUNT = 0x4e,// CommandCode.QUERY_FOLDER_TRACK_COUNT, 0x00, folder // Anzahl der Titel in dem als Parameter übergebenen Ordner
+                    QUERY_FOLDER_COUNT = 0x4f       // CommandCode.QUERY_FOLDER_COUNT, 0x00, 0x00 // alle FAT Ordner, Unterordner auch versteckte
+                }
+         */
         // ==========  YX5300 asynchronous serial port control commands
 
         //namespace YX5300 {

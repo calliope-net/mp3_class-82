@@ -142,25 +142,6 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
         }
 
 
-        public play_track(): void {
-            this.previous_track_completed_response = -1
-            if (this.folder > 0 && this.folder <= 99 && this.track > 0 && this.track <= 255) {
-
-                //this.send_command(mp3.YX5300.playTrackFromFolder(this.track, this.folder)) // Start 1 Titel abspielen
-                this.serial_write(mp3e.e_command.PLAY_TRACK_FROM_FOLDER, this.folder, this.track) // Reihenfolge: folder, track
-                if (this.repeat_mode === mp3.e_repeat.wiederholen)
-                    //this.send_command(mp3.YX5300.enableRepeatModeForCurrentTrack()) // RepeatMode aktivieren (den selben Titel wiederholen)
-                    this.serial_write(mp3e.e_command.REPEAT_CURRENT_TRACK, 0, 0)
-                else if (this.repeat_mode === mp3.e_repeat.folder)
-                    this.playlist_append(this.folder * 1000 + this.track)
-
-                this.play_status = 1 // 0 Stopped, 1 Playing, 2 Paused
-                this.store_response(mp3.e_response.PLAY_TRACK, this.folder * 1000 + this.track)
-
-            }
-        }
-
-
         // ========== serial.writeBuffer
 
         private serial_write(command: mp3e.e_command, data_high: number, data_low: number): void {
@@ -250,9 +231,50 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             this.serial_write(mp3e.e_command.SET_VOLUME, 0, this.volume)
         }
 
+        // inBackground und Block
+        public play_track(): void {
+            this.previous_track_completed_response = -1
+            if (this.folder > 0 && this.folder <= 99 && this.track > 0 && this.track <= 255) {
+
+                //this.send_command(mp3.YX5300.playTrackFromFolder(this.track, this.folder)) // Start 1 Titel abspielen
+                this.serial_write(mp3e.e_command.PLAY_TRACK_FROM_FOLDER, this.folder, this.track) // Reihenfolge: folder, track
+                if (this.repeat_mode === mp3.e_repeat.wiederholen)
+                    //this.send_command(mp3.YX5300.enableRepeatModeForCurrentTrack()) // RepeatMode aktivieren (den selben Titel wiederholen)
+                    this.serial_write(mp3e.e_command.REPEAT_CURRENT_TRACK, 0, 0)
+                else if (this.repeat_mode === mp3.e_repeat.folder)
+                    this.playlist_append(this.folder * 1000 + this.track)
+
+                this.play_status = 1 // 0 Stopped, 1 Playing, 2 Paused
+                this.store_response(mp3.e_response.PLAY_TRACK, this.folder * 1000 + this.track)
+            }
+        }
+
+        // vom Block, wertet Parameter aus
+        public play(ordner: number, titel: number, repeat = mp3.e_repeat.einmal): void {
+            if (repeat === mp3.e_repeat.playlist) {
+                if (this.playlist_empty())   // nur wenn leer, die Parameter rein schreiben
+                    mp3.playlist_set(0, ordner, titel) //mp3.playlist[0] = ordner * 1000 + titel
+                // sonst werden die Parameter ordner, titel ignoriert
+                this.folder = this.playlist_ordner(this.play_index)// Math.idiv(mp3.playlist[mp3.play_index], 1000)  // 0 xx___ Ordner bis 99
+                this.track = this.playlist_titel(this.play_index) // mp3.playlist[mp3.play_index] % 1000             // 1 __xxx Track bis 255
+            } else {
+                this.folder = ordner
+                this.track = titel // Math.min(Math.max(titel, 1), YX5300.MAX_TRACKS_PER_FOLDER)
+                if (repeat === mp3.e_repeat.folder)
+                    mp3.playlist_clear(0) // gespielte Titel werden angehängt (in mp3.play_track())
+                else // e_repeat.einmal e_repeat.wiederholen
+                    mp3.playlist_set(0, ordner, titel) // mp3.playlist[0] = ordner * 1000 + titel // den einen Titel an [0] eintragen
+            }
+            this.play_index = 0                                          // Playlist von vorn beginnen
+            this.repeat_mode = repeat // Parameter
+            this.max_tracks_in_folder = this.MAX_TRACKS_PER_FOLDER
+
+            this.play_track() // nur bei e_repeat.folder werden alle Titel angehängt
+
+        }
 
 
-        // ========== this.response_codes
+        // ========== Response speichern und lesen
 
         // 1. Im Hintergrund-Thread (serial.read): Code & Daten ablegen
         private store_response(cmd: mp3.e_response, value: number): void {
@@ -408,39 +430,39 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
 
     } // export class mp3_class
 
-    namespace mp3e {
+    namespace mp3e { // nur in class mp3_class benutzt, deshalb nicht export
 
+        export const enum e_command {
+            // 0x01 bis 0x19: Reine Steuerbefehle (Play, Pause, Lautstärke, Ordner wählen usw.).
+            //PLAY_NEXT_TRACK = 0x01, // CommandCode.PLAY_TRACK, 0x00, track
+            //PLAY_PREV_TRACK = 0x02,   //CommandCode.PLAY_PREV_TRACK, 0x00, 0x00
+            PLAY_TRACK = 0x03,	// CommandCode.PLAY_TRACK, 0x00, track
+            INCREASE_VOLUME = 0x04,	// CommandCode.INCREASE_VOLUME, 0x00, 0x00
+            DECREASE_VOLUME = 0x05,	// CommandCode.DECREASE_VOLUME, 0x00, 0x00
+            SET_VOLUME = 0x06,	// CommandCode.SET_VOLUME, 0x00, clippedVolume
+            REPEAT_TRACK = 0x08,	// CommandCode.REPEAT_TRACK, 0x00, track
+            SELECT_DEVICE = 0x09,	// CommandCode.SELECT_DEVICE, 0x00, 0x02
+            RESET = 0x0c,	// CommandCode.RESET, 0x00, 0x00
+            RESUME = 0x0d,	// CommandCode.RESUME, 0x00, 0x00
+            PAUSE = 0x0e,	// CommandCode.PAUSE, 0x00, 0x00
+            PLAY_TRACK_FROM_FOLDER = 0x0f,	// CommandCode.PLAY_TRACK_FROM_FOLDER, folder, track
+            STOP = 0x16,	// CommandCode.STOP, 0x00, 0x00
+            REPEAT_FOLDER = 0x17,	// CommandCode.REPEAT_FOLDER, folder, 0x02
+            PLAY_RANDOM = 0x18,	// CommandCode.PLAY_RANDOM, 0x00, 0x00
+            REPEAT_CURRENT_TRACK = 0x19,	// CommandCode.REPEAT_CURRENT_TRACK, 0x00, 0x00 enableRepeatModeForCurrentTrack
+            //CommandCode.REPEAT_CURRENT_TRACK, 0x00, 0x01 CommandCode.REPEAT_CURRENT_TRACK, 0x00, 0x01
+            MUTE = 0x1a,	// CommandCode.MUTE, 0x00, 0x01 mute
+            // CommandCode.MUTE, 0x00, 0x00 unmute
 
-     export  const enum e_command {
-          // 0x01 bis 0x19: Reine Steuerbefehle (Play, Pause, Lautstärke, Ordner wählen usw.).
-          //PLAY_NEXT_TRACK = 0x01, // CommandCode.PLAY_TRACK, 0x00, track
-          //PLAY_PREV_TRACK = 0x02,   //CommandCode.PLAY_PREV_TRACK, 0x00, 0x00
-          PLAY_TRACK = 0x03,	// CommandCode.PLAY_TRACK, 0x00, track
-          INCREASE_VOLUME = 0x04,	// CommandCode.INCREASE_VOLUME, 0x00, 0x00
-          DECREASE_VOLUME = 0x05,	// CommandCode.DECREASE_VOLUME, 0x00, 0x00
-          SET_VOLUME = 0x06,	// CommandCode.SET_VOLUME, 0x00, clippedVolume
-          REPEAT_TRACK = 0x08,	// CommandCode.REPEAT_TRACK, 0x00, track
-          SELECT_DEVICE = 0x09,	// CommandCode.SELECT_DEVICE, 0x00, 0x02
-          RESET = 0x0c,	// CommandCode.RESET, 0x00, 0x00
-          RESUME = 0x0d,	// CommandCode.RESUME, 0x00, 0x00
-          PAUSE = 0x0e,	// CommandCode.PAUSE, 0x00, 0x00
-          PLAY_TRACK_FROM_FOLDER = 0x0f,	// CommandCode.PLAY_TRACK_FROM_FOLDER, folder, track
-          STOP = 0x16,	// CommandCode.STOP, 0x00, 0x00
-          REPEAT_FOLDER = 0x17,	// CommandCode.REPEAT_FOLDER, folder, 0x02
-          PLAY_RANDOM = 0x18,	// CommandCode.PLAY_RANDOM, 0x00, 0x00
-          REPEAT_CURRENT_TRACK = 0x19,	// CommandCode.REPEAT_CURRENT_TRACK, 0x00, 0x00 enableRepeatModeForCurrentTrack
-          //CommandCode.REPEAT_CURRENT_TRACK, 0x00, 0x01 CommandCode.REPEAT_CURRENT_TRACK, 0x00, 0x01
-          MUTE = 0x1a,	// CommandCode.MUTE, 0x00, 0x01 mute
-          // CommandCode.MUTE, 0x00, 0x00 unmute
+            // QUERY bedeutet - es kommt eine Response • 0x41 bis 0x4F: Reine Abfragen (Queries wie 0x48, 0x4C, 0x4E).
+            QUERY_STATUS = 0x42,//CommandCode.QUERY_STATUS, 0x00, 0x00
+            QUERY_VOLUME = 0x43,//CommandCode.QUERY_VOLUME, 0x00, 0x00
+            QUERY_TOTAL_TRACK_COUNT = 0x48, //CommandCode.QUERY_TOTAL_TRACK_COUNT, 0x00, 0x00 // liefert die Gesamtanzahl aller abspielbaren Audiodateien (MP3/WAV) auf der gesamten SD-Karte zurück.
+            QUERY_TRACK = 0x4c,             // CommandCode.QUERY_TRACK, 0x00, 0x00 // aktuellen Titel abfragen, globaler FAT-Dateiindex auf der gesamten SD Karte, nicht im Ordner
+            QUERY_FOLDER_TRACK_COUNT = 0x4e,// CommandCode.QUERY_FOLDER_TRACK_COUNT, 0x00, folder // Anzahl der Titel in dem als Parameter übergebenen Ordner
+            QUERY_FOLDER_COUNT = 0x4f       // CommandCode.QUERY_FOLDER_COUNT, 0x00, 0x00 // alle FAT Ordner, Unterordner auch versteckte
+        }
 
-          // QUERY bedeutet - es kommt eine Response • 0x41 bis 0x4F: Reine Abfragen (Queries wie 0x48, 0x4C, 0x4E).
-          QUERY_STATUS = 0x42,//CommandCode.QUERY_STATUS, 0x00, 0x00
-          QUERY_VOLUME = 0x43,//CommandCode.QUERY_VOLUME, 0x00, 0x00
-          QUERY_TOTAL_TRACK_COUNT = 0x48, //CommandCode.QUERY_TOTAL_TRACK_COUNT, 0x00, 0x00 // liefert die Gesamtanzahl aller abspielbaren Audiodateien (MP3/WAV) auf der gesamten SD-Karte zurück.
-          QUERY_TRACK = 0x4c,             // CommandCode.QUERY_TRACK, 0x00, 0x00 // aktuellen Titel abfragen, globaler FAT-Dateiindex auf der gesamten SD Karte, nicht im Ordner
-          QUERY_FOLDER_TRACK_COUNT = 0x4e,// CommandCode.QUERY_FOLDER_TRACK_COUNT, 0x00, folder // Anzahl der Titel in dem als Parameter übergebenen Ordner
-          QUERY_FOLDER_COUNT = 0x4f       // CommandCode.QUERY_FOLDER_COUNT, 0x00, 0x00 // alle FAT Ordner, Unterordner auch versteckte
-      }
-    }
+    } // namespace mp3e
 
 } // namespace serial // mp3_class.ts
