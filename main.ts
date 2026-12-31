@@ -95,7 +95,7 @@ basic.forever(function () {
     if (serial.key.connected()) {
         key_code = serial.key.read()
         if (key_code > 0) {
-            key_string = serial.mp3.playlist_edit(key_code, 9)
+            key_string = serial.mp3.playlist_edit(key_code)
             serial.mp3.playlist_display()
         }
     }
