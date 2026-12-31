@@ -2,22 +2,22 @@ serial.mp3.ondisplay_event(function (zeile, von, bis, text) {
     oled.write_text(zeile, von, bis, text)
 })
 input.onButtonEvent(Button.A, input.buttonEventClick(), function () {
-    serial.mp3.run_command(serial.mp3.e_command.PLAY_PREVIOUS_TRACK)
+    serial.mp3.run_command(serial.mp3.e_run_command.DECREASE_VOLUME)
 })
 input.onButtonEvent(Button.AB, input.buttonEventClick(), function () {
-    serial.mp3.run_command(serial.mp3.e_command.STOP)
+    serial.mp3.run_command(serial.mp3.e_run_command.PLAY_NEXT_TRACK)
 })
 input.onButtonEvent(Button.B, input.buttonEventClick(), function () {
-    serial.mp3.run_command(serial.mp3.e_command.PLAY_NEXT_TRACK)
+    serial.mp3.run_command(serial.mp3.e_run_command.INCREASE_VOLUME)
 })
 input.onButtonEvent(Button.A, input.buttonEventValue(ButtonEvent.Hold), function () {
     if (serial.mp3.status(serial.mp3.e_status.play_status) == 0) {
         basic.clearScreen()
         serial.mp3.play(5, 3, serial.mp3.e_repeat.einmal)
     } else if (serial.mp3.status(serial.mp3.e_status.play_status) == 1) {
-        serial.mp3.run_command(serial.mp3.e_command.PAUSE)
+    	
     } else if (serial.mp3.status(serial.mp3.e_status.play_status) == 2) {
-        serial.mp3.run_command(serial.mp3.e_command.RESUME)
+    	
     }
 })
 input.onButtonEvent(Button.B, input.buttonEventValue(ButtonEvent.Hold), function () {

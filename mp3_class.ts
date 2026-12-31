@@ -13,7 +13,8 @@ namespace serial // mp3_class.ts
         public repeat_mode: mp3.e_repeat = mp3.e_repeat.einmal // bei playMp3TrackFromFolder-Block gespeichert; einmal=0, wiederholen=1, folder=2, playlist=4
 
         private readonly REQUIRED_PAUSE_BETWEEN_COMMANDS_MILLIS = 300
-        //private readonly MAX_TRACKS_PER_FOLDER = 255
+        public readonly MAX_TRACKS_PER_FOLDER = 255
+        private readonly MAX_VOLUME = 30
 
         public max_tracks_in_folder: number = 255 // max bei PLAY_NEXT_TRACK; bei TrackNotFound auf q_track gesetzt und bei playMp3TrackFromFolder auf 255
         private previous_track_completed_response: number = -1 // verhindert doppelte TrackCompleted Response vom MP3 Modul
@@ -146,10 +147,10 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             if (this.folder > 0 && this.folder <= 99 && this.track > 0 && this.track <= 255) {
 
                 //this.send_command(mp3.YX5300.playTrackFromFolder(this.track, this.folder)) // Start 1 Titel abspielen
-                this.serial_write(mp3.e_commandcode.PLAY_TRACK_FROM_FOLDER, this.folder, this.track) // Reihenfolge: folder, track
+                this.serial_write(mp3.e_command.PLAY_TRACK_FROM_FOLDER, this.folder, this.track) // Reihenfolge: folder, track
                 if (this.repeat_mode === mp3.e_repeat.wiederholen)
                     //this.send_command(mp3.YX5300.enableRepeatModeForCurrentTrack()) // RepeatMode aktivieren (den selben Titel wiederholen)
-                    this.serial_write(mp3.e_commandcode.REPEAT_CURRENT_TRACK, 0, 0)
+                    this.serial_write(mp3.e_command.REPEAT_CURRENT_TRACK, 0, 0)
                 else if (this.repeat_mode === mp3.e_repeat.folder)
                     this.playlist_append(this.folder * 1000 + this.track)
 
@@ -162,37 +163,92 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
 
         // ========== serial.writeBuffer
 
-
-
-        public serial_write(command: mp3.e_commandcode, dataHigh: number, dataLow: number) {
-            /* if (!commandBuffer) {
-                commandBuffer = Buffer.create(8) // pins.createBuffer(8)
-                commandBuffer[0] = 0x7e // commandBuffer.setNumber(NumberFormat.UInt8LE, 0, 0x7e)
-                commandBuffer[1] = 0xff // commandBuffer.setNumber(NumberFormat.UInt8LE, 1, 0xff)
-                commandBuffer[2] = 0x06 // commandBuffer.setNumber(NumberFormat.UInt8LE, 2, 0x06)
-                commandBuffer[4] = 0x00 // commandBuffer.setNumber(NumberFormat.UInt8LE, 4, 0x00)
-                commandBuffer[7] = 0xef // commandBuffer.setNumber(NumberFormat.UInt8LE, 7, 0xef)
-            } */
-            this.commandBuffer[3] = command // commandBuffer.setNumber(NumberFormat.UInt8LE, 3, command)
-            this.commandBuffer[5] = dataHigh // commandBuffer.setNumber(NumberFormat.UInt8LE, 5, dataHigh)
-            this.commandBuffer[6] = dataLow // commandBuffer.setNumber(NumberFormat.UInt8LE, 6, dataLow)
-            //return this.commandBuffer
+        private serial_write(command: mp3.e_command, data_high: number, data_low: number): void {
+            this.commandBuffer[3] = command
+            this.commandBuffer[5] = data_high
+            this.commandBuffer[6] = data_low
 
             serial.writeBuffer(this.commandBuffer)
             basic.pause(this.REQUIRED_PAUSE_BETWEEN_COMMANDS_MILLIS)
         }
 
+        // ========== Kommandos ohne Parameter
 
-        public send_command(command: Buffer): void {
-            serial.writeBuffer(command)
-            basic.pause(this.REQUIRED_PAUSE_BETWEEN_COMMANDS_MILLIS)
+        public run_command(command: mp3.e_run_command): void { // sendet seriell an mp3 Modul
+            switch (command) {
+                case mp3.e_run_command.PLAY_NEXT_TRACK:
+                    if (this.track < this.max_tracks_in_folder) {
+                        this.track++ // += 1
+                        if (this.repeat_mode !== mp3.e_repeat.folder) {
+                            this.repeat_mode = mp3.e_repeat.folder // damit erscheint der Titel in der Playlist
+                            this.playlist_clear(1) // ab 2. Eintrag, aktueller bleibt stehen
+                        }
+                        this.play_track()
+                    }
+                    break
+                case mp3.e_run_command.PLAY_PREVIOUS_TRACK:
+                    if (this.track > 1)
+                        this.track-- // -= 1
+                    if (this.repeat_mode !== mp3.e_repeat.folder) {
+                        this.repeat_mode = mp3.e_repeat.folder // damit erscheint der Titel in der Playlist
+                        this.playlist_clear(1)
+                    }
+                    this.play_track()
+                    break
+                case mp3.e_run_command.INCREASE_VOLUME:
+                    //set_volume(this.volume + 1)
+                    if (this.volume < this.MAX_VOLUME)
+                        this.serial_write(mp3.e_command.SET_VOLUME, 0, ++this.volume)
+                    break
+                case mp3.e_run_command.DECREASE_VOLUME:
+                    //set_volume(this.volume - 1)
+                    if (this.volume > 0)
+                        this.serial_write(mp3.e_command.SET_VOLUME, 0, --this.volume)
+                    break
+                case mp3.e_run_command.PAUSE:
+                    this.play_status = 2
+                    //mp3.send_command(YX5300.pause())
+                    this.serial_write(mp3.e_command.PAUSE, 0, 0)
+                    break
+                case mp3.e_run_command.RESUME:
+                    this.play_status = 1
+                    //mp3.send_command(YX5300.resume())
+                    this.serial_write(mp3.e_command.RESUME, 0, 0)
+                    break
+                case mp3.e_run_command.STOP:
+                    this.play_status = 0 // 0 Stopped, 1 Playing, 2 Paused
+                    //mp3.send_command(YX5300.stop())
+                    this.serial_write(mp3.e_command.STOP, 0, 0)
+                    break
+                case mp3.e_run_command.MUTE:
+                    //mp3.send_command(YX5300.mute())
+                    this.serial_write(mp3.e_command.MUTE, 0, 1)
+                    break
+                case mp3.e_run_command.UNMUTE:
+                    //mp3.send_command(YX5300.unmute())
+                    this.serial_write(mp3.e_command.MUTE, 0, 0)
+                    break
+
+                case mp3.e_run_command.RANDOM:
+                    this.serial_write(mp3.e_command.PLAY_RANDOM, 0, 0)
+                    break
+                case mp3.e_run_command.RESET:
+                    this.serial_write(mp3.e_command.RESET, 0, 0)
+                    basic.pause(800)
+                    this.serial_write(mp3.e_command.SELECT_DEVICE, 0, 2)
+                    basic.pause(200)
+                    break
+            } // switch
         }
 
+        // ========== Kommandos mit Parameter
 
-
-
-
-
+        public set_volume(volume: number): void {
+            //if (mp3) { //&& volume >= 0 && volume <= 30
+            this.volume = Math.min(Math.max(volume, 0), this.MAX_VOLUME)
+            //mp3.send_command(YX5300.setVolume(volume))
+            this.serial_write(mp3.e_command.SET_VOLUME, 0, this.volume)
+        }
 
 
 
