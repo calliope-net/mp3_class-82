@@ -16,7 +16,7 @@ namespace serial // mp3_class.ts
         private previous_track_completed_response: number = -1 // verhindert doppelte TrackCompleted Response vom MP3 Modul
 
         // Array für letzte 8 Response Code und Daten vom mp3 Modul
-        public response_codes: mp3.e_response[] = []
+        private response_codes: mp3.e_response[] = []
         private response_values: number[] = []
 
         // Playlist
@@ -234,25 +234,33 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
 
         // 2. Im Haupt-Thread (bei Bedarf abholen & löschen):
         // Gibt den 16-Bit-Datenwert zurück, oder -1 wenn nichts vorliegt
-        public pop_response(cmd: mp3.e_response): number {
-            const idx = this.response_codes.indexOf(cmd)
-            if (idx < 0) return -1
-            const val = this.response_values[idx]
-            this.response_codes.removeAt(idx)
-            this.response_values.removeAt(idx)
-            return val
+        public pop_response(response_code: mp3.e_response): number {
+            const response_index = this.response_codes.indexOf(response_code)
+            if (response_index >= 0) {
+                this.response_codes.removeAt(response_index)            // 1. Code entfernen
+                return this.response_values.removeAt(response_index)    // 2. Value entfernen und zurück geben
+            }
+            else if (response_code === mp3.e_response.RESPONSE && this.response_codes.length > 0)
+                // hier werden 3 Byte (Code << 16 | Value) zurück gegeben und gelöscht -> zur Anzeige als HEX
+                return this.response_codes.removeAt(0) << 16 | this.response_values.removeAt(0) // beide (0) entfernen
+            else
+                return -1
         }
 
-        public has_response(cmd: mp3.e_response): boolean {
-            return this.response_codes.indexOf(cmd) >= 0
+        public has_response(response_code: mp3.e_response): boolean {
+            if (response_code === mp3.e_response.RESPONSE) // testen, ob irgend ein Eintrag in der Liste response_codes ist
+                return this.response_codes.length > 0 // ist true, bis die ganze Liste mit pop_response geleert wurde
+            else
+                //return mp3.has_response(response_code)
+                return this.response_codes.indexOf(response_code) >= 0 // bei normaler Response testen, ob dieser Eintrag vorhanden ist
         }
 
 
 
         // ========== Playlist
 
-        public playlist_clear(ab: number) { // ohne Parameter ab nächsten Eintrag löschen (für nächsten/vorh Titel)
-            for (let i = Math.constrain(ab, 0, this.playlist.length - 1); i < this.playlist.length; i++)
+        public playlist_clear(start_index: number) { // ohne Parameter ab nächsten Eintrag löschen (für nächsten/vorh Titel)
+            for (let i = Math.constrain(start_index, 0, this.playlist.length - 1); i < this.playlist.length; i++)
                 this.playlist[i] = 0
         }
 

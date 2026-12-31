@@ -221,28 +221,14 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
 
         //% group="Response" subcategory="MP3 Player" color=#000080
         //% block="wenn %command" weight=5
-        export function has_response(command: e_response) {
-            if (mp3)
-                if (command === e_response.RESPONSE) // testen, ob irgend ein Eintrag in der Liste response_codes ist
-                    return mp3.response_codes.length > 0 // ist true, bis die ganze Liste mit pop_response geleert wurde
-                else
-                    return mp3.has_response(command) // bei normaler Response testen, ob dieser Eintrag vorhanden ist
-            else
-                return false
+        export function has_response(response_code: e_response) {
+            return mp3 ? mp3.has_response(response_code) : false
         }
 
         //% group="Response" subcategory="MP3 Player" color=#000080
         //% block="Antwort abholen %response_code" weight=4
         export function pop_response(response_code: e_response) {
-            if (mp3)
-                if (response_code === e_response.RESPONSE) { // hier werden 3 Byte (Code << 16 | Value) zurück gegeben und gelöscht
-                    let code = mp3.response_codes.length > 0 ? mp3.response_codes[0] : 0
-                    let value = mp3.pop_response(code)
-                    return code << 16 | value
-                } else
-                    return mp3.pop_response(response_code) // bei normaler Response Value (16 Bit) zurück geben
-            else
-                return -1
+            return mp3 ? mp3.pop_response(response_code) : -1
         }
 
 
@@ -250,11 +236,10 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         // ========== group="Playlist" subcategory="MP3 Player" color=#000080
 
         //% group="Playlist" subcategory="MP3 Player" color=#000080
-        //% block="Playlist löschen ab %ab" weight=9
-        //% ab.min=0 ab.max=7 ab.defl=0
-        export function playlist_clear(ab: number) {
-            if (mp3)
-                mp3.playlist_clear(ab)
+        //% block="Playlist löschen ab %start_index" weight=9
+        //% start_index.min=0 start_index.max=7 start_index.defl=0
+        export function playlist_clear(start_index: number) {
+            if (mp3) mp3.playlist_clear(start_index)
         }
 
         //% group="Playlist" subcategory="MP3 Player" color=#000080
@@ -262,8 +247,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         //% index.min=0 index.max=7 index.defl=0
         //% ordner.min=1 ordner.max=99 ordner.defl=1 titel.min=1 titel.max=255 titel.defl=1
         export function playlist_set(index: number, ordner: number, titel: number) {
-            if (mp3)
-                mp3.playlist_set(index, ordner, titel)
+            if (mp3) mp3.playlist_set(index, ordner, titel)
         }
 
         //% group="Playlist" subcategory="MP3 Player" color=#000080
@@ -271,23 +255,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         //% von.min=0 von.max=15 von.defl=0 
         //% bis.min=0 bis.max=15 bis.defl=7
         export function playlist_display(von?: number, bis?: number) {
-            if (mp3)
-                mp3.playlist_display(von, bis)
-            /* if (mp3 && ondisplay_eventhandler) {
-
-                for (let zeile = 0; zeile < mp3.playlist_length; zeile++) {
-                    const zahl = (mp3.playlist_ordner(zeile) * 1000 + mp3.playlist_titel(zeile)).toString() // mp3.playlist[zeile].toString()
-                    const text = ((zeile === mp3.play_index) ? "*" : " ")   // 1 Zeichen
-                        + zeile.toString()                                  // 1 Zeichen 0..7
-                        + ((zeile === mp3.edit_index) ? "*" : " ")          // 1 Zeichen
-                        + "     ".substr(0, 5 - zahl.length) + zahl         // 5 Zeichen = 8 Zeichen
-
-                    if (mp3.displaylist[zeile] !== text) {
-                        mp3.displaylist[zeile] = text
-                        ondisplay_eventhandler(zeile, von, bis, text)
-                    }
-                }
-            } */
+            if (mp3) mp3.playlist_display(von, bis)
         }
 
         //% group="Playlist" subcategory="MP3 Player" color=#000080
@@ -295,10 +263,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         //% von.min=0 von.max=15 von.defl=8 
         //% bis.min=0 bis.max=15 bis.defl=15
         export function playlist_edit(zeichencode: number, von?: number, bis?: number) {
-            if (mp3)
-                return mp3.playlist_edit(zeichencode, von, bis)
-            else
-                return ""
+            return mp3 ? mp3.playlist_edit(zeichencode, von, bis) : ""
         }
 
         //% group="Playlist" subcategory="MP3 Player" color=#000080
