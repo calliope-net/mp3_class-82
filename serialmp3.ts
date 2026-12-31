@@ -354,7 +354,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
 
         // ==========  YX5300 asynchronous serial port control commands
 
-        export namespace YX5300 {
+         namespace YX5300 {
             export const REQUIRED_PAUSE_BETWEEN_COMMANDS_MILLIS = 300
             export const MAX_TRACKS_PER_FOLDER = 255
 
@@ -415,7 +415,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             • Beim Start einmalig mit 0x3F (oder 0x48) prüfen, ob die Karte schon drin steckt.
             • In deinem handleResponse() zusätzlich auf 0x3A (TF_CARD_INSERT) -> true und 0x3B (TF_CARD_REMOVE) -> false reagieren, falls jemand die Karte im laufenden Betrieb zieht oder einsteckt.
             */
-            let commandBuffer: Buffer = null
+           /*  let commandBuffer: Buffer = null
 
             function composeSerialCommand(command: CommandCode, dataHigh: number, dataLow: number): Buffer {
                 if (!commandBuffer) {
@@ -430,7 +430,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
                 commandBuffer[5] = dataHigh // commandBuffer.setNumber(NumberFormat.UInt8LE, 5, dataHigh)
                 commandBuffer[6] = dataLow // commandBuffer.setNumber(NumberFormat.UInt8LE, 6, dataLow)
                 return commandBuffer
-            }
+            } */
 
             //export function next(): Buffer {
             //    return composeSerialCommand(CommandCode.PLAY_NEXT_TRACK, 0x00, 0x00) // in der FAT Index Reihenfolge

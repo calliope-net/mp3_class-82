@@ -12,7 +12,10 @@ namespace serial // mp3_class.ts
         public play_status = 0      // 0 Stopped, 1 Playing, 2 Paused
         public repeat_mode: mp3.e_repeat = mp3.e_repeat.einmal // bei playMp3TrackFromFolder-Block gespeichert; einmal=0, wiederholen=1, folder=2, playlist=4
 
-        public max_tracks_in_folder: number = mp3.YX5300.MAX_TRACKS_PER_FOLDER // max bei PLAY_NEXT_TRACK; bei TrackNotFound auf q_track gesetzt und bei playMp3TrackFromFolder auf 255
+        private readonly REQUIRED_PAUSE_BETWEEN_COMMANDS_MILLIS = 300
+        //private readonly MAX_TRACKS_PER_FOLDER = 255
+
+        public max_tracks_in_folder: number = 255 // max bei PLAY_NEXT_TRACK; bei TrackNotFound auf q_track gesetzt und bei playMp3TrackFromFolder auf 255
         private previous_track_completed_response: number = -1 // verhindert doppelte TrackCompleted Response vom MP3 Modul
 
 
@@ -176,13 +179,13 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             //return this.commandBuffer
 
             serial.writeBuffer(this.commandBuffer)
-            basic.pause(mp3.YX5300.REQUIRED_PAUSE_BETWEEN_COMMANDS_MILLIS)
+            basic.pause(this.REQUIRED_PAUSE_BETWEEN_COMMANDS_MILLIS)
         }
 
 
         public send_command(command: Buffer): void {
             serial.writeBuffer(command)
-            basic.pause(mp3.YX5300.REQUIRED_PAUSE_BETWEEN_COMMANDS_MILLIS)
+            basic.pause(this.REQUIRED_PAUSE_BETWEEN_COMMANDS_MILLIS)
         }
 
 
