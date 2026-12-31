@@ -326,7 +326,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             //% block="irgend eine Response"
             RESPONSE = 0
         }
-
+/* 
         export const enum e_command {
             // 0x01 bis 0x19: Reine Steuerbefehle (Play, Pause, Lautstärke, Ordner wählen usw.).
             //PLAY_NEXT_TRACK = 0x01, // CommandCode.PLAY_TRACK, 0x00, track
@@ -357,7 +357,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             QUERY_FOLDER_TRACK_COUNT = 0x4e,// CommandCode.QUERY_FOLDER_TRACK_COUNT, 0x00, folder // Anzahl der Titel in dem als Parameter übergebenen Ordner
             QUERY_FOLDER_COUNT = 0x4f       // CommandCode.QUERY_FOLDER_COUNT, 0x00, 0x00 // alle FAT Ordner, Unterordner auch versteckte
         }
-
+ */
         // ==========  YX5300 asynchronous serial port control commands
 
         //namespace YX5300 {

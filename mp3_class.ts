@@ -147,10 +147,10 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             if (this.folder > 0 && this.folder <= 99 && this.track > 0 && this.track <= 255) {
 
                 //this.send_command(mp3.YX5300.playTrackFromFolder(this.track, this.folder)) // Start 1 Titel abspielen
-                this.serial_write(mp3.e_command.PLAY_TRACK_FROM_FOLDER, this.folder, this.track) // Reihenfolge: folder, track
+                this.serial_write(mp3e.e_command.PLAY_TRACK_FROM_FOLDER, this.folder, this.track) // Reihenfolge: folder, track
                 if (this.repeat_mode === mp3.e_repeat.wiederholen)
                     //this.send_command(mp3.YX5300.enableRepeatModeForCurrentTrack()) // RepeatMode aktivieren (den selben Titel wiederholen)
-                    this.serial_write(mp3.e_command.REPEAT_CURRENT_TRACK, 0, 0)
+                    this.serial_write(mp3e.e_command.REPEAT_CURRENT_TRACK, 0, 0)
                 else if (this.repeat_mode === mp3.e_repeat.folder)
                     this.playlist_append(this.folder * 1000 + this.track)
 
@@ -163,7 +163,7 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
 
         // ========== serial.writeBuffer
 
-        private serial_write(command: mp3.e_command, data_high: number, data_low: number): void {
+        private serial_write(command: mp3e.e_command, data_high: number, data_low: number): void {
             this.commandBuffer[3] = command
             this.commandBuffer[5] = data_high
             this.commandBuffer[6] = data_low
@@ -198,44 +198,44 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                 case mp3.e_run_command.INCREASE_VOLUME:
                     //set_volume(this.volume + 1)
                     if (this.volume < this.MAX_VOLUME)
-                        this.serial_write(mp3.e_command.SET_VOLUME, 0, ++this.volume)
+                        this.serial_write(mp3e.e_command.SET_VOLUME, 0, ++this.volume)
                     break
                 case mp3.e_run_command.DECREASE_VOLUME:
                     //set_volume(this.volume - 1)
                     if (this.volume > 0)
-                        this.serial_write(mp3.e_command.SET_VOLUME, 0, --this.volume)
+                        this.serial_write(mp3e.e_command.SET_VOLUME, 0, --this.volume)
                     break
                 case mp3.e_run_command.PAUSE:
                     this.play_status = 2
                     //mp3.send_command(YX5300.pause())
-                    this.serial_write(mp3.e_command.PAUSE, 0, 0)
+                    this.serial_write(mp3e.e_command.PAUSE, 0, 0)
                     break
                 case mp3.e_run_command.RESUME:
                     this.play_status = 1
                     //mp3.send_command(YX5300.resume())
-                    this.serial_write(mp3.e_command.RESUME, 0, 0)
+                    this.serial_write(mp3e.e_command.RESUME, 0, 0)
                     break
                 case mp3.e_run_command.STOP:
                     this.play_status = 0 // 0 Stopped, 1 Playing, 2 Paused
                     //mp3.send_command(YX5300.stop())
-                    this.serial_write(mp3.e_command.STOP, 0, 0)
+                    this.serial_write(mp3e.e_command.STOP, 0, 0)
                     break
                 case mp3.e_run_command.MUTE:
                     //mp3.send_command(YX5300.mute())
-                    this.serial_write(mp3.e_command.MUTE, 0, 1)
+                    this.serial_write(mp3e.e_command.MUTE, 0, 1)
                     break
                 case mp3.e_run_command.UNMUTE:
                     //mp3.send_command(YX5300.unmute())
-                    this.serial_write(mp3.e_command.MUTE, 0, 0)
+                    this.serial_write(mp3e.e_command.MUTE, 0, 0)
                     break
 
                 case mp3.e_run_command.RANDOM:
-                    this.serial_write(mp3.e_command.PLAY_RANDOM, 0, 0)
+                    this.serial_write(mp3e.e_command.PLAY_RANDOM, 0, 0)
                     break
                 case mp3.e_run_command.RESET:
-                    this.serial_write(mp3.e_command.RESET, 0, 0)
+                    this.serial_write(mp3e.e_command.RESET, 0, 0)
                     basic.pause(800)
-                    this.serial_write(mp3.e_command.SELECT_DEVICE, 0, 2)
+                    this.serial_write(mp3e.e_command.SELECT_DEVICE, 0, 2)
                     basic.pause(200)
                     break
             } // switch
@@ -247,7 +247,7 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             //if (mp3) { //&& volume >= 0 && volume <= 30
             this.volume = Math.min(Math.max(volume, 0), this.MAX_VOLUME)
             //mp3.send_command(YX5300.setVolume(volume))
-            this.serial_write(mp3.e_command.SET_VOLUME, 0, this.volume)
+            this.serial_write(mp3e.e_command.SET_VOLUME, 0, this.volume)
         }
 
 
@@ -408,4 +408,39 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
 
     } // export class mp3_class
 
-} // mp3_class.ts
+    namespace mp3e {
+
+
+     export  const enum e_command {
+          // 0x01 bis 0x19: Reine Steuerbefehle (Play, Pause, Lautstärke, Ordner wählen usw.).
+          //PLAY_NEXT_TRACK = 0x01, // CommandCode.PLAY_TRACK, 0x00, track
+          //PLAY_PREV_TRACK = 0x02,   //CommandCode.PLAY_PREV_TRACK, 0x00, 0x00
+          PLAY_TRACK = 0x03,	// CommandCode.PLAY_TRACK, 0x00, track
+          INCREASE_VOLUME = 0x04,	// CommandCode.INCREASE_VOLUME, 0x00, 0x00
+          DECREASE_VOLUME = 0x05,	// CommandCode.DECREASE_VOLUME, 0x00, 0x00
+          SET_VOLUME = 0x06,	// CommandCode.SET_VOLUME, 0x00, clippedVolume
+          REPEAT_TRACK = 0x08,	// CommandCode.REPEAT_TRACK, 0x00, track
+          SELECT_DEVICE = 0x09,	// CommandCode.SELECT_DEVICE, 0x00, 0x02
+          RESET = 0x0c,	// CommandCode.RESET, 0x00, 0x00
+          RESUME = 0x0d,	// CommandCode.RESUME, 0x00, 0x00
+          PAUSE = 0x0e,	// CommandCode.PAUSE, 0x00, 0x00
+          PLAY_TRACK_FROM_FOLDER = 0x0f,	// CommandCode.PLAY_TRACK_FROM_FOLDER, folder, track
+          STOP = 0x16,	// CommandCode.STOP, 0x00, 0x00
+          REPEAT_FOLDER = 0x17,	// CommandCode.REPEAT_FOLDER, folder, 0x02
+          PLAY_RANDOM = 0x18,	// CommandCode.PLAY_RANDOM, 0x00, 0x00
+          REPEAT_CURRENT_TRACK = 0x19,	// CommandCode.REPEAT_CURRENT_TRACK, 0x00, 0x00 enableRepeatModeForCurrentTrack
+          //CommandCode.REPEAT_CURRENT_TRACK, 0x00, 0x01 CommandCode.REPEAT_CURRENT_TRACK, 0x00, 0x01
+          MUTE = 0x1a,	// CommandCode.MUTE, 0x00, 0x01 mute
+          // CommandCode.MUTE, 0x00, 0x00 unmute
+
+          // QUERY bedeutet - es kommt eine Response • 0x41 bis 0x4F: Reine Abfragen (Queries wie 0x48, 0x4C, 0x4E).
+          QUERY_STATUS = 0x42,//CommandCode.QUERY_STATUS, 0x00, 0x00
+          QUERY_VOLUME = 0x43,//CommandCode.QUERY_VOLUME, 0x00, 0x00
+          QUERY_TOTAL_TRACK_COUNT = 0x48, //CommandCode.QUERY_TOTAL_TRACK_COUNT, 0x00, 0x00 // liefert die Gesamtanzahl aller abspielbaren Audiodateien (MP3/WAV) auf der gesamten SD-Karte zurück.
+          QUERY_TRACK = 0x4c,             // CommandCode.QUERY_TRACK, 0x00, 0x00 // aktuellen Titel abfragen, globaler FAT-Dateiindex auf der gesamten SD Karte, nicht im Ordner
+          QUERY_FOLDER_TRACK_COUNT = 0x4e,// CommandCode.QUERY_FOLDER_TRACK_COUNT, 0x00, folder // Anzahl der Titel in dem als Parameter übergebenen Ordner
+          QUERY_FOLDER_COUNT = 0x4f       // CommandCode.QUERY_FOLDER_COUNT, 0x00, 0x00 // alle FAT Ordner, Unterordner auch versteckte
+      }
+    }
+
+} // namespace serial // mp3_class.ts
