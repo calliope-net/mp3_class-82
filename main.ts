@@ -16,7 +16,13 @@ function keypad () {
         } else if (serial.advanced.between(eingabe.length, 5, 6)) {
             serial.mp3.playlist_set(-1, parseFloat(eingabe.substr(1, eingabe.length - 4)), parseFloat(eingabe.substr(-3, 3)))
             serial.mp3.playlist_edit_display(eingabe)
-            eingabe = ""
+            eingabe = "*"
+            serial.mp3.playlist_edit_next()
+            serial.mp3.playlist_edit_display(eingabe)
+        } else if (eingabe == "*0") {
+            serial.mp3.playlist_set(-1, 0, 0)
+            eingabe = "*"
+            serial.mp3.playlist_edit_display(eingabe)
         } else {
         	
         }
