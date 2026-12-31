@@ -6,17 +6,17 @@ namespace serial // mp3_class.ts
     // 2. Die Klasse selbst (kostet 0 Bytes in der .hex, solange new mp3_class() nirgends aufgerufen wird!)
     export class mp3_class {
         // Programm Status (nicht vom mp3 Modul)
-        public folder: number = 1   // Ordner
-        public track: number = 1    // Titel
-        public volume: number = 20  // Lautstärke
-        public play_status = 0      // 0 Stopped, 1 Playing, 2 Paused
-        public repeat_mode: mp3.e_repeat = mp3.e_repeat.einmal // bei playMp3TrackFromFolder-Block gespeichert; einmal=0, wiederholen=1, folder=2, playlist=4
+        private folder: number = 1   // Ordner
+        private track: number = 1    // Titel
+        private volume: number = 20  // Lautstärke
+        private play_status = 0      // 0 Stopped, 1 Playing, 2 Paused
+        private repeat_mode: mp3.e_repeat = mp3.e_repeat.einmal // bei playMp3TrackFromFolder-Block gespeichert; einmal=0, wiederholen=1, folder=2, playlist=4
 
         private readonly REQUIRED_PAUSE_BETWEEN_COMMANDS_MILLIS = 300
-        public readonly MAX_TRACKS_PER_FOLDER = 255
+        private readonly MAX_TRACKS_PER_FOLDER = 255
         private readonly MAX_VOLUME = 30
 
-        public max_tracks_in_folder: number = 255 // max bei PLAY_NEXT_TRACK; bei TrackNotFound auf q_track gesetzt und bei playMp3TrackFromFolder auf 255
+        private max_tracks_in_folder: number = 255 // max bei PLAY_NEXT_TRACK; bei TrackNotFound auf q_track gesetzt und bei playMp3TrackFromFolder auf 255
         private previous_track_completed_response: number = -1 // verhindert doppelte TrackCompleted Response vom MP3 Modul
 
 
@@ -27,7 +27,7 @@ namespace serial // mp3_class.ts
         // Playlist
         private readonly playlist: number[] // readonly immer 8 Elemente
         //public readonly playlist_length: number
-        public play_index: number = 0 // aktueller Titel in der Playlist
+        private play_index: number = 0 // aktueller Titel in der Playlist
         private edit_index: number = 0 // aktuelle Eingabezeile in der Playlist (KeyPad)
         private edit_string: string = ""
         private readonly displaylist: string[]
@@ -57,7 +57,18 @@ namespace serial // mp3_class.ts
             // im constructor keine Blöcke mit mp3. aufrufen!
         }
 
-
+        // Programm Status (nicht vom mp3 Modul)
+        
+        public status(e: mp3.e_status): number {
+            switch (e) {
+                case mp3.e_status.folder: return this.folder
+                case mp3.e_status.track: return this.track
+                case mp3.e_status.volume: return this.volume
+                case mp3.e_status.play_status: return this.play_status
+                case mp3.e_status.repeat_mode: return this.repeat_mode
+                default: return 0
+            }
+        }
 
         // ========== serial.readBuffer // control.inBackground
 

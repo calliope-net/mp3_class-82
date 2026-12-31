@@ -34,11 +34,9 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         //% rx.defl=SerialPin.C16 tx.defl=SerialPin.C17
         export function connect(rx: SerialPin, tx: SerialPin): void {
             mp3 = new mp3_class(rx, tx)
-            mp3.run_command(e_run_command.RESET)    // Block
-            //mp3.send_command(YX5300.unmute())
-            //mp3.serial_write(e_command.MUTE, 0, 0) // 0=unmute
+            mp3.run_command(e_run_command.RESET)
             mp3.run_command(e_run_command.UNMUTE)
-            set_volume(30)                  // Block
+            mp3.set_volume(30)
         }
 
         //% group="Serial MP3 Player YX6300" subcategory="MP3 Player" color=#000080
@@ -64,23 +62,25 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         //% group="Serial MP3 Player YX6300" subcategory="MP3 Player" color=#000080
         //% block="MP3 %e" weight=4
         export function status(e: e_status): number {
-            if (mp3) {
-                switch (e) {
-                    case e_status.folder:
-                        return mp3.folder
-                    case e_status.track:
-                        return mp3.track
-                    case e_status.volume:
-                        return mp3.volume
-                    case e_status.play_status:
-                        return mp3.play_status
-                    case e_status.repeat_mode:
-                        return mp3.repeat_mode // :e_repeat
-                    default:
-                        return 0
-                }
-            } else
-                return 0
+            return mp3 ? mp3.status(e) : 0
+            /* 
+                        if (mp3) {
+                            switch (e) {
+                                case e_status.folder:
+                                    return mp3.folder
+                                case e_status.track:
+                                    return mp3.track
+                                case e_status.volume:
+                                    return mp3.volume
+                                case e_status.play_status:
+                                    return mp3.play_status
+                                case e_status.repeat_mode:
+                                    return mp3.repeat_mode // :e_repeat
+                                default:
+                                    return 0
+                            }
+                        } else
+                            return 0 */
         }
 
         export const enum e_repeat {
