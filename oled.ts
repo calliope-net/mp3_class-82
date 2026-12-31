@@ -144,11 +144,15 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
                         if (i >= leftPad && i < leftPad + text.length) {
                             ch = text.charCodeAt(i - leftPad)
                         }
-                        let glyph = this.get5x8char(ch) // 5 Zeichen String
-                        let base = this.oled_offset + i * 8
-                        for (let b = 0; b < 8; b++) {
-                            // Auf dem Calliope liefert charCodeAt(b) direkt das exakte 8-Bit-Byte (0..255)!
-                            this.line_buffer[base + b] = (b < glyph.length) ? glyph.charCodeAt(b) : 0
+                        if (oled.ongetchar_eventhandler) {
+                            oled.ongetchar_eventhandler(ch, this.line_buffer, this.oled_offset + i * 8, 8)
+                        } else {
+                            /* let glyph = this.get5x8char(ch) // 5 Zeichen String
+                            let base = this.oled_offset + i * 8
+                            for (let b = 0; b < 8; b++) {
+                                // Auf dem Calliope liefert charCodeAt(b) direkt das exakte 8-Bit-Byte (0..255)!
+                                this.line_buffer[base + b] = (b < glyph.length) ? glyph.charCodeAt(b) : 0
+                            } */
                         }
                     }
                     // Nur die tatsächlich benötigte Länge (cOffset + len * 8) per I2C senden!
@@ -174,7 +178,7 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
 
         // ========== private
 
-        private get5x8char(char_code: number): string { // return 5 Byte String
+        public get5x8char(char_code: number): string { // return 5 Byte String
             if (advanced.between(char_code, 0x20, 0x7F)) {
                 switch (char_code & 0xF0) { // 16 string-Elemente je 8 Byte = 128
                     case 0x20:
@@ -211,6 +215,31 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
     }
 
     export namespace oled {
+
+        export let ongetchar_eventhandler: (charcode: number, buffer: Buffer, offset: number, length: number) => void
+
+        //% group="Text" color="#007FFF" subcategory="Display Keypad"
+        //% block="Zeichensatz" weight=2
+        //% draggableParameters=reporter
+        export function ongetchar_event(cb: (charcode: number, buffer: Buffer, offset: number, length: number) => void) {
+            ongetchar_eventhandler = cb
+        }
+
+        //% group="Text" color="#007FFF" subcategory="Display Keypad"
+        //% block="Zeichensatz %oled %charcode %buffer %offset %length" weight=1
+         //% inlineInputMode=inline
+        export function getchar(oled: oled_class, charcode: number, buffer: Buffer, offset: number, length: number) {
+            if (oled) {
+                let glyph = oled.get5x8char(charcode) // 5 Zeichen String
+                //let base =offset// this.oled_offset + i * 8
+                for (let b = 0; b < length; b++) {
+                    // Auf dem Calliope liefert charCodeAt(b) direkt das exakte 8-Bit-Byte (0..255)!
+                    //this.line_buffer[base + b] = (b < glyph.length) ? glyph.charCodeAt(b) : 0
+                    buffer[offset + b] = (b < glyph.length) ? glyph.charCodeAt(b) : 0
+                }
+            }
+        }
+
 
         export const enum pages {
             //% block="128x64"

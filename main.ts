@@ -1,6 +1,9 @@
 serial.mp3.ondisplay_event(function (zeile, von, bis, text) {
     oled.write_text(zeile, von, bis, text)
 })
+serial.oled.ongetchar_event(function (charcode, buffer, offset, length) {
+    serial.oled.getchar(oled, charcode, buffer, offset, length)
+})
 input.onButtonEvent(Button.A, input.buttonEventClick(), function () {
     serial.mp3.run_command(serial.mp3.e_run_command.DECREASE_VOLUME)
 })
