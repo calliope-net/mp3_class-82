@@ -64,6 +64,7 @@ serial.mp3.connect(SerialPin.C16, SerialPin.C17)
 serial.mp3.set_volume(25)
 eingabe = ""
 basic.forever(function () {
+    serial.advanced.comment(serial.advanced.serial_advanced_text("1. mp3 Modul Status auswerten"))
     if (serial.mp3.has_response(serial.mp3.e_response.PLAY_TRACK)) {
         r = serial.mp3.pop_response(serial.mp3.e_response.PLAY_TRACK)
         serial.advanced.plot25LED(3, Math.idiv(r, 1000))
@@ -88,7 +89,7 @@ basic.forever(function () {
     } else {
     	
     }
-    serial.advanced.comment(serial.advanced.serial_advanced_text("Playlist bearbeiten mit Keypad"))
+    serial.advanced.comment(serial.advanced.serial_advanced_text("2. Playlist bearbeiten mit Keypad"))
     if (serial.key.connected()) {
         key_code = serial.key.read()
         if (key_code > 0) {
