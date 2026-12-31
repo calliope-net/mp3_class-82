@@ -232,7 +232,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         }
 
         //% group="Response" subcategory="MP3 Player" color=#000080
-        //% block="pop_response %command" weight=4
+        //% block="Antwort abholen %command" weight=4
         export function pop_response(command: e_response) {
             if (mp3)
                 if (command === e_response.RESPONSE) { // hier wird der Code zurück gegeben und gelöscht, nicht der value
@@ -277,7 +277,7 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         }
 
         //% group="Playlist" subcategory="MP3 Player" color=#000080
-        //% block="Display Playlist" weight=6
+        //% block="Playlist anzeigen" weight=6
         export function playlist_display() {
             if (mp3 && ondisplay_eventhandler) {
 
