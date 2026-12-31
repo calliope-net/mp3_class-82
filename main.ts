@@ -10,7 +10,16 @@ function keypad () {
         }
         serial.mp3.playlist_edit_display(eingabe)
     } else if (zeichen == "#") {
-    	
+        if (eingabe == "*") {
+            eingabe = ""
+            serial.mp3.playlist_edit_display(eingabe)
+        } else if (serial.advanced.between(eingabe.length, 5, 6)) {
+            serial.mp3.playlist_set(-1, parseFloat(eingabe.substr(1, eingabe.length - 4)), parseFloat(eingabe.substr(-3, 3)))
+            serial.mp3.playlist_edit_display(eingabe)
+            eingabe = ""
+        } else {
+        	
+        }
     } else if (serial.advanced.between(key_code, 48, 57)) {
         if (serial.advanced.between(eingabe.length, 1, 5) && eingabe.charAt(0) == "*") {
             eingabe = "" + eingabe + zeichen

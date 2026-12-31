@@ -270,6 +270,8 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
         //% index.min=0 index.max=7 index.defl=0
         //% ordner.min=1 ordner.max=99 ordner.defl=1 titel.min=1 titel.max=255 titel.defl=1
         export function playlist_set(index: number, ordner: number, titel: number) {
+            if (mp3 && index == -1)
+                index = mp3.edit_index
             if (mp3 && index >= 0 && index < mp3.playlist.length)
                 mp3.playlist[index] = ordner * 1000 + titel
         }
