@@ -145,6 +145,8 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
                             ch = text.charCodeAt(i - leftPad)
                         }
                         if (oled.ongetchar_eventhandler) {
+                            if (ch > 32)
+                                this.line_buffer.fill(1, this.oled_offset + i * 8, 5)
                             oled.ongetchar_eventhandler(ch, this.line_buffer, this.oled_offset + i * 8, 8)
                         } else {
                             /* let glyph = this.get5x8char(ch) // 5 Zeichen String
@@ -227,7 +229,7 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
 
         //% group="Text" color="#007FFF" subcategory="Display Keypad"
         //% block="Zeichensatz %oled %charcode %buffer %offset %length" weight=1
-         //% inlineInputMode=inline
+        //% inlineInputMode=inline
         export function getchar(oled: oled_class, charcode: number, buffer: Buffer, offset: number, length: number) {
             if (oled) {
                 let glyph = oled.get5x8char(charcode) // 5 Zeichen String
