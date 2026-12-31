@@ -1,6 +1,6 @@
 {
     "name": "mp3_class-82",
-    "version": "0.0.5",
+    "version": "0.0.1",
     "description": "",
     "dependencies": {
         "core": "*",
