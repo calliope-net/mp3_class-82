@@ -15,9 +15,22 @@ input.onButtonEvent(Button.B, input.buttonEventClick(), function () {
 })
 function key_commands (keycode: number) {
     serial.advanced.comment(serial.advanced.serial_advanced_text("*=42 #=35 0=48 9=57"))
-    basic.clearScreen()
-    if (keycode == 35) {
+    z = String.fromCharCode(keycode)
+    if (z == "#") {
+        basic.clearScreen()
         serial.mp3.play(1, 1, serial.mp3.e_repeat.playlist)
+    } else if (z == "0") {
+        serial.mp3.run_command(serial.mp3.e_run_command.STOP)
+    } else if (z == "4") {
+        serial.mp3.run_command(serial.mp3.e_run_command.PLAY_PREVIOUS_TRACK)
+    } else if (z == "6") {
+        serial.mp3.run_command(serial.mp3.e_run_command.PLAY_NEXT_TRACK)
+    } else if (z == "5" && serial.mp3.status(serial.mp3.e_status.play_status) == 1) {
+        serial.mp3.run_command(serial.mp3.e_run_command.PAUSE)
+    } else if (z == "5" && serial.mp3.status(serial.mp3.e_status.play_status) == 2) {
+        serial.mp3.run_command(serial.mp3.e_run_command.RESUME)
+    } else {
+    	
     }
 }
 input.onButtonEvent(Button.A, input.buttonEventValue(ButtonEvent.Hold), function () {
@@ -41,6 +54,7 @@ input.onButtonEvent(Button.B, input.buttonEventValue(ButtonEvent.Hold), function
 let key_string = ""
 let key_code = 0
 let r = 0
+let z = ""
 let oled: serial.oled_class = null
 let chr: serial.chr105_class = null
 chr = serial.chr105.chr105_new()
