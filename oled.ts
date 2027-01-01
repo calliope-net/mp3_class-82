@@ -1,13 +1,18 @@
-
 namespace calliopeFont {
-    //% shim=calliopeFont::getCharBitmapCpp
-    export function getCharBitmapCpp(charCode: number): Buffer {
-        return pins.createBuffer(5);
+    //% shim=__calliopeFont::getCharBitsCpp
+    export function getCharBitsCpp(charCode: number): number {
+        return 0;
     }
 
-    export function getCharBitmap(char: string): Buffer {
-        if (!char || char.length === 0) return pins.createBuffer(5);
-        return getCharBitmapCpp(char.charCodeAt(0));
+    export function getCharBitmap(char: string): number[] {
+        let res = [0, 0, 0, 0, 0];
+        if (!char || char.length === 0) return res;
+        
+        let packed = getCharBitsCpp(char.charCodeAt(0));
+        for (let y = 0; y < 5; y++) {
+            res[y] = (packed >> (y * 5)) & 0x1F;
+        }
+        return res;
     }
 }
 
