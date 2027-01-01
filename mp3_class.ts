@@ -210,6 +210,27 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                 case mp3.e_run_command.RANDOM:
                     this.serial_write(mp3e.e_command.PLAY_RANDOM, 0, 0)
                     break
+
+                case mp3.e_run_command.QUERY_STATUS:
+                    this.serial_write(mp3e.e_command.QUERY_STATUS, 0, 0)
+                    break
+                case mp3.e_run_command.QUERY_VOLUME:
+                    this.serial_write(mp3e.e_command.QUERY_VOLUME, 0, 0)
+                    break
+                case mp3.e_run_command.QUERY_TOTAL_TRACK_COUNT:
+                    this.serial_write(mp3e.e_command.QUERY_TOTAL_TRACK_COUNT, 0, 0)
+                    break
+                case mp3.e_run_command.QUERY_TRACK:
+                    this.serial_write(mp3e.e_command.QUERY_TRACK, 0, 0)
+                    break
+                case mp3.e_run_command.QUERY_FOLDER_TRACK_COUNT:
+                    this.serial_write(mp3e.e_command.QUERY_FOLDER_TRACK_COUNT, 0, this.folder) // Parameter aktueller Ordner
+                    break
+                case mp3.e_run_command.QUERY_FOLDER_COUNT:
+                    this.serial_write(mp3e.e_command.QUERY_FOLDER_COUNT, 0, 0)
+                    break
+
+
                 case mp3.e_run_command.RESET:
                     this.serial_write(mp3e.e_command.RESET, 0, 0)
                     basic.pause(800)

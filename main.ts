@@ -36,11 +36,11 @@ function key_commands (keycode: number) {
     } else if (z == "1") {
         serial.mp3.run_command(serial.mp3.e_run_command.RANDOM)
     } else if (z == "9") {
-        serial.mp3.run_command(serial.mp3.e_run_command.RESET)
+        serial.mp3.run_command(serial.mp3.e_run_command.QUERY_STATUS)
     } else if (z == "3") {
-    	
+        serial.mp3.run_command(serial.mp3.e_run_command.QUERY_VOLUME)
     } else if (z == "7") {
-    	
+        serial.mp3.run_command(serial.mp3.e_run_command.QUERY_FOLDER_TRACK_COUNT)
     } else {
     	
     }

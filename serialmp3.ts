@@ -117,10 +117,12 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             RANDOM,
             RESET,
 
-            //QUERY_VOLUME,
-            //QUERY_TRACK,
-            //QUERY_FOLDER_TRACK_COUNT,
-            //QUERY_FOLDER_COUNT
+            QUERY_STATUS,
+            QUERY_VOLUME,
+            QUERY_TOTAL_TRACK_COUNT,
+            QUERY_TRACK,
+            QUERY_FOLDER_TRACK_COUNT,
+            QUERY_FOLDER_COUNT
         }
 
 
