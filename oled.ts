@@ -1,13 +1,15 @@
+/* 
 namespace calliopeFont {
     //% shim=__calliopeFont::getCharBitsCpp
     export function getCharBitsCpp(charCode: number): number {
         return 0;
     }
 
+    //% block
     export function getCharBitmap(char: string): number[] {
         let res = [0, 0, 0, 0, 0];
         if (!char || char.length === 0) return res;
-        
+
         let packed = getCharBitsCpp(char.charCodeAt(0));
         for (let y = 0; y < 5; y++) {
             res[y] = (packed >> (y * 5)) & 0x1F;
@@ -15,7 +17,7 @@ namespace calliopeFont {
         return res;
     }
 }
-
+ */
 
 
 
@@ -35,7 +37,7 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
 */ {
     export namespace oled {
         export const enum e_i2c { x3C = 0x3C, x3D = 0x3D }
-      
+
         // ========== group="OLED 16x8|16x16 (I²C 0x3C|0x3D)" color="#007FFF" subcategory="OLED Display"
 
         //% group="OLED 16x8|16x16 (I²C 0x3C|0x3D)" color="#007FFF" subcategory="Display Keypad"

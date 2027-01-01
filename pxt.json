@@ -15,8 +15,7 @@
         "advanced.ts",
         "oled.ts",
         "chr105.ts",
-        "keypad.ts",
-        "shims.cpp"
+        "keypad.ts"
     ],
     "testFiles": [
         "test.ts"
@@ -28,5 +27,5 @@
     "supportedTargets": [
         "calliopemini"
     ],
-    "preferredEditor": "tsprj"
+    "preferredEditor": "blocksprj"
 }

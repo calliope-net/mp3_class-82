@@ -1,6 +1,27 @@
 
 namespace serial // mp3_class.ts
-    /*
+    /* Beispiel für Properties mit get und set
+
+class MatrixSprite {
+    private _x: number = 0;
+
+    // Getter (wie "Get" in VB.NET)
+    get x(): number {
+        return this._x;
+    }
+
+    // Setter (wie "Set" in VB.NET) – z. B. mit Begrenzung auf 0..4
+    set x(value: number) {
+        if (value < 0) value = 0;
+        if (value > 4) value = 4;
+        this._x = value;
+    }
+}
+
+// Verwendung im Code (genau wie in VB.NET ohne Klammern):
+let figur = new MatrixSprite();
+figur.x = 10;          // Ruft automatisch set x(10) auf -> begrenzt auf 4
+basic.showNumber(figur.x); // Ruft automatisch get x() auf -> zeigt 4
 
     */ {
     // 2. Die Klasse selbst (kostet 0 Bytes in der .hex, solange new mp3_class() nirgends aufgerufen wird!)
