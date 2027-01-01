@@ -14,15 +14,7 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
 */ {
     export namespace oled {
         export const enum e_i2c { x3C = 0x3C, x3D = 0x3D }
-
-        /*  // Co Continuation bit(7); D/C# Data/Command Selection bit(6); following by six "0"s
-         // CONTROL ist immer das 1. Byte im Buffer
-         const x00_xCom = 0x00 // im selben Buffer folgen nur Command Bytes ohne CONTROL dazwischen
-         const x80_1Com = 0x80 // im selben Buffer nach jedem Command ein neues CONTROL [0x00 | 0x80 | 0x40]
-         const x40_Data = 0x40 // im selben Buffer folgen nur Display-Data Bytes ohne CONTROL dazwischen
-         // 6 Bytes zur Cursor Positionierung vor den Daten + 1 Byte 0x40 Display Data
-         const oled_offset = 7 // Platz am Anfang des Buffer bevor die cx Pixel kommen
-  */
+      
         // ========== group="OLED 16x8|16x16 (I²C 0x3C|0x3D)" color="#007FFF" subcategory="OLED Display"
 
         //% group="OLED 16x8|16x16 (I²C 0x3C|0x3D)" color="#007FFF" subcategory="Display Keypad"
@@ -147,6 +139,7 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
                         if (oled.ongetchar_eventhandler) {
                             if (ch > 32)
                                 this.line_buffer.fill(1, this.oled_offset + i * 8, 5)
+                            // füllt an offset genau length Zeichen in buffer
                             oled.ongetchar_eventhandler(ch, this.line_buffer, this.oled_offset + i * 8, 8)
                         } else {
                             /* let glyph = this.get5x8char(ch) // 5 Zeichen String
@@ -219,6 +212,7 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
 
     export namespace oled {
 
+        // füllt an offset genau length Bytes in übergebenen buffer, ohne ein neues Objekt zu erzeugen
         export let ongetchar_eventhandler: (charcode: number, buffer: Buffer, offset: number, length: number) => void
 
         //% group="Text" color="#007FFF" subcategory="Display Keypad"
