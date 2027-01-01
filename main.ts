@@ -2,7 +2,7 @@ serial.mp3.ondisplay_event(function (zeile, von, bis, text) {
     oled.write_text(zeile, von, bis, text)
 })
 serial.oled.ongetchar_event(function (charcode, buffer, offset, length) {
-    serial.oled.getchar(oled, charcode, buffer, offset, length)
+    chr.getchar(charcode, buffer, offset, length)
 })
 input.onButtonEvent(Button.A, input.buttonEventClick(), function () {
     serial.mp3.run_command(serial.mp3.e_run_command.DECREASE_VOLUME)
@@ -35,6 +35,8 @@ let key_string = ""
 let key_code = 0
 let r = 0
 let oled: serial.oled_class = null
+let chr: serial.chr105_class = null
+chr = serial.chr105.chr105_new()
 oled = serial.oled.oled_new(serial.oled.pages.y64, false, true)
 oled.write_text(7, 0, 15, serial.oled.serial_oled_text("mp3_class-82"), serial.oled.align.right)
 serial.mp3.connect(SerialPin.C16, SerialPin.C17)

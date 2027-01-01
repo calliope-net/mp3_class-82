@@ -179,7 +179,7 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
 
 
         // ========== private
-
+        /*
         public get5x8char(char_code: number): string { // return 5 Byte String
             if (advanced.between(char_code, 0x20, 0x7F)) {
                 switch (char_code & 0xF0) { // 16 string-Elemente je 8 Byte = 128
@@ -214,6 +214,7 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
                 return "\xFF\x81\x81\x81\xFF"
             }
         }
+        */
     }
 
     export namespace oled {
@@ -227,9 +228,10 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
             ongetchar_eventhandler = cb
         }
 
-        //% group="Text" color="#007FFF" subcategory="Display Keypad"
-        //% block="Zeichensatz %oled %charcode %buffer %offset %length" weight=1
-        //% inlineInputMode=inline
+        /*
+        // group="Text" color="#007FFF" subcategory="Display Keypad"
+        // block="Zeichensatz %oled %charcode %buffer %offset %length" weight=1
+        // inlineInputMode=inline
         export function getchar(oled: oled_class, charcode: number, buffer: Buffer, offset: number, length: number) {
             if (oled) {
                 let glyph = oled.get5x8char(charcode) // 5 Zeichen String
@@ -241,7 +243,7 @@ https://files.seeedstudio.com/wiki/Grove-OLED-Display-1.12-(SH1107)_V3.0/res/SH1
                 }
             }
         }
-
+        */
 
         export const enum pages {
             //% block="128x64"
