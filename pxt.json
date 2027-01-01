@@ -16,7 +16,7 @@
         "oled.ts",
         "chr105.ts",
         "keypad.ts",
-        "shims.cpp.ts"
+        "shims.cpp"
     ],
     "testFiles": [
         "test.ts"
