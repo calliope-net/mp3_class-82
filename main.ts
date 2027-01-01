@@ -96,7 +96,7 @@ basic.forever(function () {
         basic.showNumber(r)
     } else if (serial.mp3.has_response(serial.mp3.e_response.RESPONSE)) {
         r = serial.mp3.pop_response(serial.mp3.e_response.RESPONSE)
-        oled.log_text(serial.advanced.hex(r, "x"), 9)
+        oled.log_text(serial.advanced.hex(r, "x"), 9, 15)
     } else {
     	
     }
@@ -109,7 +109,7 @@ basic.forever(function () {
                 basic.setLedColor(0x00ff00)
                 serial.mp3.playlist_display()
             } else {
-                basic.setLedColor(0x0000ff)
+                basic.setLedColor(0xffffff)
                 key_commands(key_code)
             }
         }

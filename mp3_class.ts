@@ -21,12 +21,12 @@ namespace serial // mp3_class.ts
 
 
         // Array für letzte 8 Response Code und Daten vom mp3 Modul
+        private readonly response_count = 8
         private response_codes: mp3.e_response[] = []
         private response_values: number[] = []
 
         // Playlist
         private readonly playlist: number[] // readonly immer 8 Elemente
-        //public readonly playlist_length: number
         private play_index: number = 0 // aktueller Titel in der Playlist
         private edit_index: number = 0 // aktuelle Eingabezeile in der Playlist (KeyPad)
         private edit_string: string = ""
@@ -106,7 +106,7 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                             // or to advance folder play. A following 2nd event with same playload is ignored
                             if (this.previous_track_completed_response !== value) {
                                 this.play_status = 0 // 0 Stopped, 1 Playing, 2 Pause
-                                this.store_response(response, this.folder * 1000 + this.track)
+                                this.response_store(response, this.folder * 1000 + this.track)
                                 if (this.repeat_mode === mp3.e_repeat.folder) {
                                     this.track++            // hier wird der Titel track+1 gestartet
                                     this.play_track()
@@ -128,7 +128,7 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                         }
                         else if (response === mp3.e_response.TRACK_NOT_FOUND) {
                             this.play_status = 0 // 0 Stopped, 1 Playing, 2 Paused
-                            this.store_response(response, this.folder * 1000 + this.track)
+                            this.response_store(response, this.folder * 1000 + this.track)
                             if (this.max_tracks_in_folder > this.track) // this.track NOT_FOUND
                                 this.max_tracks_in_folder = this.track
                             if (this.repeat_mode === mp3.e_repeat.wiederholen) { // am Ende wiederholen ab 1. Titel
@@ -138,7 +138,7 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                         }
                         else {
                             // alle anderen mp3.e_response: unaufgefordert und Antworten auf Abfragen (Query)
-                            this.store_response(response, value)
+                            this.response_store(response, value)
                         }
                     }
                 }
@@ -163,23 +163,24 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
         public run_command(command: mp3.e_run_command): void { // sendet seriell an mp3 Modul
             switch (command) {
                 case mp3.e_run_command.PLAY_NEXT_TRACK:
-                    if (this.track < this.max_tracks_in_folder) {
+                    if (this.play_status > 0 && this.track < this.max_tracks_in_folder) { // nur bei play und pause, nicht bei stop
                         this.track++ // += 1
-                        if (this.repeat_mode !== mp3.e_repeat.folder) {
-                            this.repeat_mode = mp3.e_repeat.folder // damit erscheint der Titel in der Playlist
-                            this.playlist_clear(1) // ab 2. Eintrag, aktueller bleibt stehen
-                        }
+                        //if (this.repeat_mode !== mp3.e_repeat.folder) {
+                        //    this.repeat_mode = mp3.e_repeat.folder // damit erscheint der Titel in der Playlist
+                        //    this.playlist_clear(1) // ab 2. Eintrag, aktueller bleibt stehen
+                        //}
                         this.play_track()
                     }
                     break
                 case mp3.e_run_command.PLAY_PREVIOUS_TRACK:
-                    if (this.track > 1)
+                    if (this.play_status > 0 && this.track > 1) { // nur bei play und pause, nicht bei stop
                         this.track-- // -= 1
-                    if (this.repeat_mode !== mp3.e_repeat.folder) {
-                        this.repeat_mode = mp3.e_repeat.folder // damit erscheint der Titel in der Playlist
-                        this.playlist_clear(1)
+                        //if (this.repeat_mode !== mp3.e_repeat.folder) {
+                        //    this.repeat_mode = mp3.e_repeat.folder // damit erscheint der Titel in der Playlist
+                        //    this.playlist_clear(1)
+                        //}
+                        this.play_track()
                     }
-                    this.play_track()
                     break
                 case mp3.e_run_command.INCREASE_VOLUME:
                     if (this.volume < this.MAX_VOLUME)
@@ -252,34 +253,41 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             this.previous_track_completed_response = -1
             if (this.folder > 0 && this.folder <= 99 && this.track > 0 && this.track <= 255) {
 
-                //this.send_command(mp3.YX5300.playTrackFromFolder(this.track, this.folder)) // Start 1 Titel abspielen
-                this.serial_write(mp3e.e_command.PLAY_TRACK_FROM_FOLDER, this.folder, this.track) // Reihenfolge: folder, track
+                // Start 1 Titel abspielen
+                this.serial_write(mp3e.e_command.PLAY_TRACK_FROM_FOLDER, this.folder, this.track)
+
+                // RepeatMode aktivieren (den selben Titel wiederholen)
                 if (this.repeat_mode === mp3.e_repeat.wiederholen)
-                    //this.send_command(mp3.YX5300.enableRepeatModeForCurrentTrack()) // RepeatMode aktivieren (den selben Titel wiederholen)
                     this.serial_write(mp3e.e_command.REPEAT_CURRENT_TRACK, 0, 0)
-                else if (this.repeat_mode === mp3.e_repeat.folder)
-                    this.playlist_append(this.folder * 1000 + this.track)
+                //else if (this.repeat_mode === mp3.e_repeat.folder)
+                //    this.playlist_append(this.folder * 1000 + this.track)
 
                 this.play_status = 1 // 0 Stopped, 1 Playing, 2 Paused
-                this.store_response(mp3.e_response.PLAY_TRACK, this.folder * 1000 + this.track)
+
+                // hier kann in Blöcken der Event abgeholt werden
+                this.response_store(mp3.e_response.PLAY_TRACK, this.folder * 1000 + this.track)
             }
         }
 
         // vom Block, wertet Parameter aus
         public play(ordner: number, titel: number, repeat = mp3.e_repeat.einmal): void {
             if (repeat === mp3.e_repeat.playlist) {
-                if (this.playlist_empty())   // nur wenn leer, die Parameter rein schreiben
-                    mp3.playlist_set(0, ordner, titel) //mp3.playlist[0] = ordner * 1000 + titel
-                // sonst werden die Parameter ordner, titel ignoriert
+
+                if (this.playlist_empty()) { // nur wenn leer, die Parameter rein schreiben
+                    this.play_index = 0
+                    mp3.playlist_set(this.play_index, ordner, titel)
+                }
+                // sonst werden die Parameter ordner, titel ignoriert und aus der Playlist genommen
                 this.folder = this.playlist_ordner(this.play_index)  // 0 xx___ Ordner bis 99
                 this.track = this.playlist_titel(this.play_index)    // 1 __xxx Track bis 255
-            } else {
+            }
+            else {                      // alles außer Playlist
                 this.folder = ordner
                 this.track = titel
-                if (repeat === mp3.e_repeat.folder)
-                    mp3.playlist_clear(0) // gespielte Titel werden angehängt (in mp3.play_track())
-                else // e_repeat.einmal e_repeat.wiederholen
-                    mp3.playlist_set(0, ordner, titel) // den einen Titel an [0] eintragen
+                //if (repeat === mp3.e_repeat.folder)
+                //    mp3.playlist_clear(0) // gespielte Titel werden angehängt (in mp3.play_track())
+                //else // e_repeat.einmal e_repeat.wiederholen
+                //    mp3.playlist_set(0, ordner, titel) // den einen Titel an [0] eintragen
             }
             this.play_index = 0                                          // Playlist von vorn beginnen
             this.repeat_mode = repeat // Parameter
@@ -293,14 +301,14 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
         // ========== Response speichern und lesen
 
         // 1. Im Hintergrund-Thread (serial.read): Code & Daten ablegen
-        private store_response(cmd: mp3.e_response, value: number): void {
+        private response_store(cmd: mp3.e_response, value: number): void {
             const idx = this.response_codes.indexOf(cmd)
             if (idx >= 0) {
                 // Vorhandenen Code mit dem neuesten Wert überschreiben
                 this.response_values[idx] = value
             } else {
                 // Auf max. 8 Einträge begrenzen: ältesten Eintrag [0] entfernen
-                if (this.response_codes.length >= 8) {
+                if (this.response_codes.length >= this.response_count) {
                     this.response_codes.shift()
                     this.response_values.shift()
                 }
@@ -309,9 +317,14 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             }
         }
 
+        /* private response_clear() {
+            this.response_codes = []
+            this.response_values = []
+        } */
+
         // 2. Im Haupt-Thread (bei Bedarf abholen & löschen):
         // Gibt den 16-Bit-Datenwert zurück, oder -1 wenn nichts vorliegt
-        public pop_response(response_code: mp3.e_response): number {
+        public response_pop(response_code: mp3.e_response): number {
             const response_index = this.response_codes.indexOf(response_code)
             if (response_index >= 0) {
                 this.response_codes.removeAt(response_index)            // 1. Code entfernen
@@ -324,12 +337,13 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                 return -1
         }
 
-        public has_response(response_code: mp3.e_response): boolean {
+        public response_find(response_code: mp3.e_response): boolean {
             if (response_code === mp3.e_response.RESPONSE) // testen, ob irgend ein Eintrag in der Liste response_codes ist
                 return this.response_codes.length > 0 // ist true, bis die ganze Liste mit pop_response geleert wurde
             else
                 return this.response_codes.indexOf(response_code) >= 0 // bei normaler Response testen, ob dieser Eintrag vorhanden ist
         }
+
 
 
 
@@ -369,7 +383,7 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                 return false
         }
 
-        private playlist_append(value: number): void { // schreibt in die erste freie Stelle
+        /* private playlist_append(value: number): void { // schreibt in die erste freie Stelle
             for (let i = 0; i < this.playlist.length; i++)
                 if (!this.playlist[i]) {
                     this.play_index = i
@@ -380,7 +394,7 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                 this.playlist[i] = this.playlist[i + 1]
             this.play_index = this.playlist.length - 1 // in [7] neuen Wert eintragen
             this.playlist[this.play_index] = value
-        }
+        } */
 
         private playlist_edit_next(von: number, bis: number) {
             if (mp3.ondisplay_eventhandler)
@@ -396,6 +410,10 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                     this.playlist_edit_next(von, bis)
                 } else {
                     this.edit_string = "*"      // sonst löschen und auf "*" setzen
+                    if (mp3.ondisplay_eventhandler)
+                        for (let zeile = 0; zeile < this.playlist.length; zeile++) { // löscht Bereich für Eingaben auf Display
+                            mp3.ondisplay_eventhandler(zeile, von, bis, "")
+                        }
                 }
             } else if (zeichencode == 35) {     // "#"
                 if (this.edit_string == "*") {  // bei "*#" Eingabe löschen ""
