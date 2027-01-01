@@ -1,4 +1,19 @@
 
+namespace calliopeFont {
+    //% shim=calliopeFont::getCharBitmapCpp
+    export function getCharBitmapCpp(charCode: number): number[] {
+        return;
+    }
+
+    export function getCharBitmap(char: string): number[] {
+        if (!char || char.length === 0) return;
+        return getCharBitmapCpp(char.charCodeAt(0));
+    }
+}
+
+
+
+
 namespace serial
 
 /* 260406 Lutz Elßner
