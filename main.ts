@@ -13,6 +13,13 @@ input.onButtonEvent(Button.AB, input.buttonEventClick(), function () {
 input.onButtonEvent(Button.B, input.buttonEventClick(), function () {
     serial.mp3.run_command(serial.mp3.e_run_command.INCREASE_VOLUME)
 })
+function key_commands (keycode: number) {
+    serial.advanced.comment(serial.advanced.serial_advanced_text("*=42 #=35 0=48 9=57"))
+    basic.clearScreen()
+    if (keycode == 35) {
+        serial.mp3.play(1, 1, serial.mp3.e_repeat.playlist)
+    }
+}
 input.onButtonEvent(Button.A, input.buttonEventValue(ButtonEvent.Hold), function () {
     if (serial.mp3.status(serial.mp3.e_status.play_status) == 0) {
         basic.clearScreen()
@@ -72,7 +79,13 @@ basic.forever(function () {
         key_code = serial.key.read()
         if (key_code > 0) {
             key_string = serial.mp3.playlist_edit(key_code)
-            serial.mp3.playlist_display()
+            if (key_string.length > 0) {
+                basic.setLedColor(0x00ff00)
+                serial.mp3.playlist_display()
+            } else {
+                basic.setLedColor(0x0000ff)
+                key_commands(key_code)
+            }
         }
     }
 })
