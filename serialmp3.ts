@@ -53,24 +53,26 @@ Die wichtigsten Eckdaten aus dem Datenblatt auf einen Blick
             track,
             //% block="Lautstärke"
             volume,
-            //% block="Abspielstatus (1=Playing)"
+            //% block="0 stop 1 play 2 pause"
             play_status,            // 0 Stopped, 1 Playing, 2 Paused
-            //% block="Wiederholen (4=Playlist)"
+            //% block="0 → \u00A0 1 ⟳ \u00A0 2 ⇥ \u00A0 4 ☰" // ↻¹
             repeat_mode,            // 0 einmal, 1 wiederholen, 2 folder, 4 playlist
         }
 
         //% group="Serial MP3 Player YX6300" subcategory="MP3 Player" color=#000080
-        //% block="MP3 %e" weight=4
+        //% block="%e" weight=4
         export function status(e: e_status): number {
             return mp3 ? mp3.status(e) : 0
         }
 
         export const enum e_repeat {
+            //% block="→ einmal"
             einmal = 0,
+             //% block="⟳ wiederholen"
             wiederholen = 1,
-            //% block="Ordner bis Ende"
+            //% block="⇥ Ordner bis Ende"
             folder = 2,
-            //% block="Playlist"
+            //% block="☰ Playlist"
             playlist = 4
         }
 

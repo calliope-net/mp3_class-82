@@ -16,10 +16,10 @@ input.onButtonEvent(Button.B, input.buttonEventClick(), function () {
 function key_commands (keycode: number) {
     serial.advanced.comment(serial.advanced.serial_advanced_text("*=42 #=35 0=48 9=57"))
     z = String.fromCharCode(keycode)
-    if (z == "#") {
+    if (z == "0") {
         basic.clearScreen()
         serial.mp3.play(1, 1, serial.mp3.e_repeat.playlist)
-    } else if (z == "0") {
+    } else if (z == "#") {
         serial.mp3.run_command(serial.mp3.e_run_command.STOP)
     } else if (z == "4") {
         serial.mp3.run_command(serial.mp3.e_run_command.PLAY_PREVIOUS_TRACK)
@@ -29,6 +29,18 @@ function key_commands (keycode: number) {
         serial.mp3.run_command(serial.mp3.e_run_command.PAUSE)
     } else if (z == "5" && serial.mp3.status(serial.mp3.e_status.play_status) == 2) {
         serial.mp3.run_command(serial.mp3.e_run_command.RESUME)
+    } else if (z == "2") {
+        serial.mp3.run_command(serial.mp3.e_run_command.INCREASE_VOLUME)
+    } else if (z == "8") {
+        serial.mp3.run_command(serial.mp3.e_run_command.DECREASE_VOLUME)
+    } else if (z == "1") {
+        serial.mp3.run_command(serial.mp3.e_run_command.RANDOM)
+    } else if (z == "9") {
+        serial.mp3.run_command(serial.mp3.e_run_command.RESET)
+    } else if (z == "3") {
+    	
+    } else if (z == "7") {
+    	
     } else {
     	
     }
