@@ -1,11 +1,15 @@
 #include "pxt.h"
-#include "MicroBitFont.h"
 
-namespace calliopeFont {
+namespace __calliopeFont {
     //%
-    Buffer getCharBitmapCpp(int charCode) {
+    int getCharBitsCpp(int charCode) {
         MicroBitFont font = MicroBitFont::getSystemFont();
         const uint8_t* data = font.get((char)charCode);
-        return pxt::mkBuffer(data, 5);
+        
+        int packed = 0;
+        for (int y = 0; y < 5; y++) {
+            packed |= ((data[y] & 0x1F) << (y * 5));
+        }
+        return packed;
     }
 }
