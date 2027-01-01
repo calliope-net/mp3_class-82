@@ -14,6 +14,7 @@
         "mp3_class.ts",
         "advanced.ts",
         "oled.ts",
+        "chr105.ts",
         "keypad.ts"
     ],
     "testFiles": [
