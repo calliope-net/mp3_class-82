@@ -133,16 +133,17 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                                     this.play_folder_track()
                                 }
                                 else if (this.repeat_mode === mp3.e_repeat.playlist && this.playlist.length > ++this.play_index) {
-                                    while (this.play_index < this.playlist.length && this.playlist[this.play_index] < 1001) {
-                                        this.play_index++   // leere / ungültige Einträge <1001 überspringen
-                                    }
-                                    if (this.play_index < this.playlist.length) {
+                                    //while (this.play_index < this.playlist.length && this.playlist[this.play_index] < 1001) {
+                                    //    this.play_index++   // leere / ungültige Einträge <1001 überspringen
+                                    //}
+                                    if (this.playlist_find()) {
+                                        //if (this.play_index < this.playlist.length) {
                                         this.folder = this.playlist_ordner(this.play_index) // Math.idiv(this.playlist[this.play_index], 1000)   // 0 xx___ Ordner bis 99
                                         this.track = this.playlist_titel(this.play_index) // this.playlist[this.play_index] % 1000              // 1 __xxx Track bis 255
                                         this.play_folder_track()   // hier wird der nächste Titel in der Playlist gestartet
                                     }
-                                    else
-                                        this.play_index = this.playlist.length - 1  // ans Ende setzen
+                                    //else
+                                    //    this.play_index = this.playlist.length - 1  // ans Ende setzen
                                 }
                                 this.previous_track_completed_response = value
                             }
@@ -327,8 +328,11 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                 //    mp3.playlist_set(this.play_index, ordner, titel)
                 //}
                 // sonst werden die Parameter ordner, titel ignoriert und aus der Playlist genommen
-                this.folder = this.playlist_ordner(this.play_index)  // 0 xx___ Ordner bis 99
-                this.track = this.playlist_titel(this.play_index)    // 1 __xxx Track bis 255
+                if (this.playlist_find()) {
+                    this.folder = this.playlist_ordner(this.play_index)  // 0 xx___ Ordner bis 99
+                    this.track = this.playlist_titel(this.play_index)    // 1 __xxx Track bis 255
+                    this.play_folder_track()
+                }
             }
             else {                      // alles außer Playlist
                 this.folder = ordner
@@ -338,10 +342,11 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                 //else // e_repeat.einmal e_repeat.wiederholen
                 //    mp3.playlist_set(0, ordner, titel) // den einen Titel an [0] eintragen
                 this.max_tracks_in_folder = this.MAX_TRACKS_PER_FOLDER
+                this.play_folder_track()
             }
             //this.play_index = 0                                          // Playlist von vorn beginnen
 
-            this.play_folder_track()
+            //this.play_folder_track()
         }
 
 
@@ -444,6 +449,13 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             this.play_index = this.playlist.length - 1 // in [7] neuen Wert eintragen
             this.playlist[this.play_index] = value
         } */
+
+        private playlist_find() {
+            for (this.play_index; this.play_index < this.playlist.length; this.play_index++)
+                if (this.playlist[this.play_index] >= 1001)
+                    return true
+            return false
+        }
 
         private playlist_edit_next(von: number, bis: number) {
             if (mp3.ondisplay_eventhandler)

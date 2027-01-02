@@ -20,6 +20,7 @@ function key_commands (keycode: number) {
         basic.clearScreen()
         serial.mp3.play(1, 1, serial.mp3.e_repeat.playlist)
     } else if (z == "#") {
+        basic.showString("#")
         serial.mp3.run_command(serial.mp3.e_run_command.STOP)
     } else if (z == "4") {
         serial.mp3.run_command(serial.mp3.e_run_command.PLAY_PREVIOUS_TRACK)
