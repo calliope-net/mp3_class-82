@@ -137,8 +137,8 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                                         this.play_index++   // leere / ungültige Einträge <1001 überspringen
                                     }
                                     if (this.play_index < this.playlist.length) {
-                                        this.folder = Math.idiv(this.playlist[this.play_index], 1000)   // 0 xx___ Ordner bis 99
-                                        this.track = this.playlist[this.play_index] % 1000              // 1 __xxx Track bis 255
+                                        this.folder = this.playlist_ordner(this.play_index) // Math.idiv(this.playlist[this.play_index], 1000)   // 0 xx___ Ordner bis 99
+                                        this.track = this.playlist_titel(this.play_index) // this.playlist[this.play_index] % 1000              // 1 __xxx Track bis 255
                                         this.play_folder_track()   // hier wird der nächste Titel in der Playlist gestartet
                                     }
                                     else
@@ -295,7 +295,7 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             this.serial_write(mp3e.e_command.SET_VOLUME, 0, this.volume)
         }
 
-        // inBackground und Block
+        // public play() und inBackground
         private play_folder_track(): void {
             this.previous_track_completed_response = -1
             if (this.folder > 0 && this.folder <= 99 && this.track > 0 && this.track <= 255) {
@@ -318,12 +318,14 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
 
         // vom Block, wertet Parameter aus
         public play(ordner: number, titel: number, repeat = mp3.e_repeat.einmal): void {
-            if (repeat === mp3.e_repeat.playlist) {
+            this.repeat_mode = repeat // Parameter
 
-                if (this.playlist_empty()) { // nur wenn leer, die Parameter rein schreiben
-                    this.play_index = 0
-                    mp3.playlist_set(this.play_index, ordner, titel)
-                }
+            if (this.repeat_mode === mp3.e_repeat.playlist) {
+
+                //if (this.playlist_empty()) { // nur wenn leer, die Parameter rein schreiben
+                //    this.play_index = 0
+                //    mp3.playlist_set(this.play_index, ordner, titel)
+                //}
                 // sonst werden die Parameter ordner, titel ignoriert und aus der Playlist genommen
                 this.folder = this.playlist_ordner(this.play_index)  // 0 xx___ Ordner bis 99
                 this.track = this.playlist_titel(this.play_index)    // 1 __xxx Track bis 255
@@ -335,13 +337,11 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                 //    mp3.playlist_clear(0) // gespielte Titel werden angehängt (in mp3.play_track())
                 //else // e_repeat.einmal e_repeat.wiederholen
                 //    mp3.playlist_set(0, ordner, titel) // den einen Titel an [0] eintragen
+                this.max_tracks_in_folder = this.MAX_TRACKS_PER_FOLDER
             }
-            this.play_index = 0                                          // Playlist von vorn beginnen
-            this.repeat_mode = repeat // Parameter
-            this.max_tracks_in_folder = this.MAX_TRACKS_PER_FOLDER
+            //this.play_index = 0                                          // Playlist von vorn beginnen
 
-            this.play_folder_track() // nur bei e_repeat.folder werden alle Titel angehängt
-
+            this.play_folder_track()
         }
 
 
@@ -396,26 +396,28 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
 
         // ========== Playlist
 
+        // block
         public playlist_clear(start_index: number) { // ohne Parameter ab nächsten Eintrag löschen (für nächsten/vorh Titel)
             for (let i = Math.constrain(start_index, 0, this.playlist.length - 1); i < this.playlist.length; i++)
                 this.playlist[i] = 0
         }
 
-        public playlist_empty(): boolean {
+        /* private playlist_empty(): boolean {
             for (let i = 0; i < this.playlist.length; i++)
                 if (this.playlist[i])
                     return false
             return true
-        }
+        } */
 
-        public playlist_ordner(index: number) {
+        private playlist_ordner(index: number) {
             return Math.idiv(this.playlist[index], 1000)
         }
 
-        public playlist_titel(index: number) {
+        private playlist_titel(index: number) {
             return this.playlist[index] % 1000
         }
 
+        // block
         public playlist_set(index: number, ordner: number, titel: number) {
             if (index >= 0 && index < this.playlist.length
                 && ordner >= 0 && ordner <= 99
