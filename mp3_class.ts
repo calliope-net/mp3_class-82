@@ -130,16 +130,16 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                                 this.response_store(response, this.folder * 1000 + this.track)
                                 if (this.repeat_mode === mp3.e_repeat.folder) {
                                     this.track++            // hier wird der Titel track+1 gestartet
-                                    this.play_track()
+                                    this.play_folder_track()
                                 }
-                                else if (this.playlist && this.repeat_mode === mp3.e_repeat.playlist && this.playlist.length > ++this.play_index) {
+                                else if (this.repeat_mode === mp3.e_repeat.playlist && this.playlist.length > ++this.play_index) {
                                     while (this.play_index < this.playlist.length && this.playlist[this.play_index] < 1001) {
                                         this.play_index++   // leere / ungültige Einträge <1001 überspringen
                                     }
                                     if (this.play_index < this.playlist.length) {
                                         this.folder = Math.idiv(this.playlist[this.play_index], 1000)   // 0 xx___ Ordner bis 99
                                         this.track = this.playlist[this.play_index] % 1000              // 1 __xxx Track bis 255
-                                        this.play_track()   // hier wird der nächste Titel in der Playlist gestartet
+                                        this.play_folder_track()   // hier wird der nächste Titel in der Playlist gestartet
                                     }
                                     else
                                         this.play_index = this.playlist.length - 1  // ans Ende setzen
@@ -154,7 +154,7 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
                                 this.max_tracks_in_folder = this.track
                             if (this.repeat_mode === mp3.e_repeat.wiederholen) { // am Ende wiederholen ab 1. Titel
                                 this.track = 1
-                                this.play_track()
+                                this.play_folder_track()
                             }
                         }
                         else {
@@ -184,23 +184,49 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
         public run_command(command: mp3.e_run_command): void { // sendet seriell an mp3 Modul
             switch (command) {
                 case mp3.e_run_command.PLAY_NEXT_TRACK:
-                    if (this.play_status > 0 && this.track < this.max_tracks_in_folder) { // nur bei play und pause, nicht bei stop
+                    // Playlist
+                    if (this.repeat_mode === mp3.e_repeat.playlist) {
+                        if (this.play_index < this.playlist.length - 1) {   // wenn nicht am Ende: Playlist +1
+                            this.play_index++
+                            this.playlist_display()                     // Änderung (Stern) anzeigen
+                            if (this.play_status === 1) {               // nur wenn play (nicht stop, pause)
+                                this.folder = this.playlist_ordner(this.play_index)  // 0 xx___ Ordner bis 99
+                                this.track = this.playlist_titel(this.play_index)    // 1 __xxx Track bis 255
+                                this.play_folder_track()
+                            }
+                        }
+                    }
+                    // einmal, wiederholen, Ordner // nur wenn play (nicht stop, pause)
+                    else if (this.play_status === 1 && this.track < this.max_tracks_in_folder) {
                         this.track++ // += 1
                         //if (this.repeat_mode !== mp3.e_repeat.folder) {
                         //    this.repeat_mode = mp3.e_repeat.folder // damit erscheint der Titel in der Playlist
                         //    this.playlist_clear(1) // ab 2. Eintrag, aktueller bleibt stehen
                         //}
-                        this.play_track()
+                        this.play_folder_track()
                     }
                     break
                 case mp3.e_run_command.PLAY_PREVIOUS_TRACK:
-                    if (this.play_status > 0 && this.track > 1) { // nur bei play und pause, nicht bei stop
-                        this.track-- // -= 1
+                    // Playlist
+                    if (this.repeat_mode === mp3.e_repeat.playlist) {
+                        if (this.play_index > 0) {   // wenn nicht am Ende: Playlist +1
+                            this.play_index--
+                            this.playlist_display()                     // Änderung (Stern) anzeigen
+                            if (this.play_status === 1) {               // nur wenn play (nicht stop, pause)
+                                this.folder = this.playlist_ordner(this.play_index)  // 0 xx___ Ordner bis 99
+                                this.track = this.playlist_titel(this.play_index)    // 1 __xxx Track bis 255
+                                this.play_folder_track()
+                            }
+                        }
+                    }
+                    // einmal, wiederholen, Ordner // nur wenn play (nicht stop, pause)
+                    else if (this.play_status === 1 && this.track > 1) {
+                        this.track--
                         //if (this.repeat_mode !== mp3.e_repeat.folder) {
                         //    this.repeat_mode = mp3.e_repeat.folder // damit erscheint der Titel in der Playlist
                         //    this.playlist_clear(1)
                         //}
-                        this.play_track()
+                        this.play_folder_track()
                     }
                     break
                 case mp3.e_run_command.INCREASE_VOLUME:
@@ -270,7 +296,7 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
         }
 
         // inBackground und Block
-        public play_track(): void {
+        private play_folder_track(): void {
             this.previous_track_completed_response = -1
             if (this.folder > 0 && this.folder <= 99 && this.track > 0 && this.track <= 255) {
 
@@ -314,7 +340,7 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             this.repeat_mode = repeat // Parameter
             this.max_tracks_in_folder = this.MAX_TRACKS_PER_FOLDER
 
-            this.play_track() // nur bei e_repeat.folder werden alle Titel angehängt
+            this.play_folder_track() // nur bei e_repeat.folder werden alle Titel angehängt
 
         }
 
@@ -464,7 +490,7 @@ Byte-Index	Bedeutung	Wert (Hex)	Erklärung
             return this.edit_string
         }
 
-        public playlist_display(von: number, bis: number) {
+        public playlist_display(von = 0, bis = 7) {
             if (mp3.ondisplay_eventhandler) {
                 for (let zeile = 0; zeile < this.playlist.length; zeile++) {
                     const zahl = this.playlist[zeile].toString()
